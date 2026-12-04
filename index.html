@@ -115,30 +115,12 @@
       height: 110px;
       background: #000;
     }
-    .thumb-wrapper img, .thumb-wrapper video {
+    .thumb-wrapper img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .thumb-wrapper video { display: none; }
-    .thumb-wrapper:hover img { display: none; }
-    .thumb-wrapper:hover video { display: block; }
 
-    .select-number-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: var(--accent-blue);
-      color: white;
-      font-size: 0.75rem;
-      font-weight: 700;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
     .used-badge {
       position: absolute;
       top: 6px;
@@ -237,8 +219,8 @@
       cursor: not-allowed;
     }
   </style>
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.7/dist/umd/ffmpeg.js"></script>
-  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script src="[suspicious link removed]"></script>
 </head>
 <body>
 
@@ -251,7 +233,7 @@
   <div class="panel">
     <div class="panel-title">
       <span>1. 提出素材ライブラリ</span>
-      <span style="font-size:0.75rem; color:var(--text-sub);">素材を選択 (最大5本)</span>
+      <span style="font-size:0.75rem; color:var(--text-sub);">Drive素材一覧</span>
     </div>
     <div class="materials-grid" id="materialsGrid">
       <div style="font-size:0.85rem; color:#666; padding:10px;">インデックス読み込み中...</div>
@@ -308,8 +290,6 @@
 </div>
 
 <script>
-  const { FFmpeg } = FFmpegWasm;
-  const { fetchFile } = FFmpegUtil;
   let ffmpeg = null;
 
   window.addEventListener('DOMContentLoaded', async () => {
@@ -323,30 +303,38 @@
 
   async function loadPRIndex() {
     try {
-      const res = await fetch('./pr-video-index.json');
+      const res = await fetch('./pr-video-index.json?t=' + Date.now());
+      if (!res.ok) throw new Error('HTTP status ' + res.status);
       const data = await res.json();
       document.getElementById('statusText').innerText = `最終更新: ${data.updatedAt} (${data.totalCount}件の素材)`;
 
       const container = document.getElementById('materialsGrid');
       container.innerHTML = '';
+
+      if (!data.materials || data.materials.length === 0) {
+        container.innerHTML = '<div style="font-size:0.85rem; color:#666; padding:10px;">素材がまだありません。</div>';
+        return;
+      }
+
       data.materials.forEach(item => {
         const div = document.createElement('div');
         div.className = 'video-card';
-        const thumbUrl = `[suspicious link removed]{item.id}`;
+        const thumbUrl = `https://lh3.googleusercontent.com/d/${item.id}`;
         div.innerHTML = `
           <div class="thumb-wrapper">
             ${item.isUsed ? '<span class="used-badge">使用済</span>' : ''}
-            <img src="${thumbUrl}" alt="thumb">
+            <img src="${thumbUrl}" alt="${item.name}" onerror="this.onerror=null; this.src='[suspicious link removed]';">
           </div>
           <div class="card-info">
-            <div class="card-title">${item.name}</div>
+            <div class="card-title" title="${item.name}">${item.name}</div>
             <div class="card-date">${item.createdTime}</div>
           </div>
         `;
         container.appendChild(div);
       });
     } catch (e) {
-      document.getElementById('materialsGrid').innerText = 'pr-video-index.json の読み込み待ちです（GAS実行後に表示されます）。';
+      console.error(e);
+      document.getElementById('materialsGrid').innerText = 'pr-video-index.json の読み込み待ちです。';
     }
   }
 
@@ -401,8 +389,17 @@
     renderBtn.disabled = true;
     log.innerText = 'FFmpegエンジンを準備中...';
 
+    const FFmpegClass = (window.FFmpegWasm && window.FFmpegWasm.FFmpeg) || window.FFmpeg;
+    const fetchFileFunc = (window.FFmpegUtil && window.FFmpegUtil.fetchFile) || window.fetchFile;
+
+    if (!FFmpegClass) {
+      alert('FFmpegライブラリの読み込みに失敗しました。ページを再読み込みしてください。');
+      renderBtn.disabled = false;
+      return;
+    }
+
     if (!ffmpeg) {
-      ffmpeg = new FFmpeg();
+      ffmpeg = new FFmpegClass();
       await ffmpeg.load();
     }
 
@@ -415,16 +412,16 @@
       }
 
       log.innerText = '素材読み込み中...';
-      await ffmpeg.writeFile('input0.mp4', await fetchFile(videoFiles[0]));
+      await ffmpeg.writeFile('input0.mp4', await fetchFileFunc(videoFiles[0]));
 
       const canvas = document.getElementById('telopCanvas');
       const telopBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      await ffmpeg.writeFile('telop.png', await fetchFile(telopBlob));
+      await ffmpeg.writeFile('telop.png', await fetchFileFunc(telopBlob));
 
       const bgmFiles = document.getElementById('bgmFileInput').files;
       let hasBgm = bgmFiles.length > 0;
       if (hasBgm) {
-        await ffmpeg.writeFile('bgm.mp3', await fetchFile(bgmFiles[0]));
+        await ffmpeg.writeFile('bgm.mp3', await fetchFileFunc(bgmFiles[0]));
       }
 
       const start = document.getElementById('startTime').value || 0;
