@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>森林文化アカデミー 広報用SNSショート動画編集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #F4F5F7;          /* ライトグレー */
+      --bg-card: #FFFFFF;          /* 白 */
+      --text-main: #1F2937;        /* ダークグレー */
+      --text-sub: #6B7280;         /* サブ文字グレー */
+      --border-color: #E5E7EB;     /* 枠線 */
+      
+      --accent-blue: #1E6091;      /* 青アクセント */
+      --accent-blue-hover: #184E77;
+      --accent-yellow: #E9C46A;    /* 黄色アクセント */
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--accent-blue);
+      border-radius: 2px;
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 1fr 300px 320px;
+      gap: 16px;
+      padding: 16px;
+      height: calc(100vh - 60px);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .video-card {
+      position: relative;
+      background: var(--bg-base);
+      border: 2px solid transparent;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .video-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+    .video-card.selected {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(30, 96, 145, 0.2);
+    }
+
+    .thumb-wrapper {
+      position: relative;
+      width: 100%;
+      height: 110px;
+      background: #000;
+    }
+    .thumb-wrapper img, .thumb-wrapper video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .thumb-wrapper video { display: none; }
+    .thumb-wrapper:hover img { display: none; }
+    .thumb-wrapper:hover video { display: block; }
+
+    .select-number-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent-blue);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .used-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--accent-yellow);
+      color: #333;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .card-info { padding: 8px; }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-date {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .preview-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #18181B;
+      border-radius: 8px;
+      position: relative;
+    }
+    .video-preview-box {
+      width: 225px;
+      height: 400px;
+      background: #000;
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    canvas#telopCanvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    .edit-controls {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type="text"], textarea, input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-base);
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      background: #FFF;
+    }
+
+    .btn-submit {
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+    .btn-submit:hover {
+      background: var(--accent-blue-hover);
+    }
+    .btn-submit:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+  </style>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.7/dist/umd/ffmpeg.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>広報SNSショート動画編集</h1>
+  <div id="statusText" style="font-size: 0.8rem; color: var(--text-sub);">素材読込中...</div>
+</header>
+
+<div class="app-container">
+  <div class="panel">
+    <div class="panel-title">
+      <span>1. 提出素材ライブラリ</span>
+      <span style="font-size:0.75rem; color:var(--text-sub);">素材を選択 (最大5本)</span>
+    </div>
+    <div class="materials-grid" id="materialsGrid">
+      <div style="font-size:0.85rem; color:#666; padding:10px;">インデックス読み込み中...</div>
+    </div>
+  </div>
+
+  <div class="preview-container">
+    <div class="video-preview-box" id="previewBox">
+      <canvas id="telopCanvas" width="1080" height="1920"></canvas>
+    </div>
+    <span style="color: #AAA; font-size: 0.75rem; margin-top: 8px;">9:16 縦型プレビュー (1080×1920)</span>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2. 編集・書き出し設定</div>
+    <div class="edit-controls">
+      <div>
+        <label>動画ファイル選択 (ローカル選択)</label>
+        <input type="file" id="videoFileInput" accept="video/*" multiple>
+      </div>
+
+      <div>
+        <label>トリミング (開始秒 - 終了秒)</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="number" id="startTime" value="0" min="0" placeholder="開始">
+          <input type="number" id="endTime" value="10" min="1" placeholder="終了">
+        </div>
+      </div>
+
+      <div>
+        <label>BGM音源</label>
+        <input type="file" id="bgmFileInput" accept="audio/*">
+      </div>
+
+      <div>
+        <label>BGM音量調整 (0.0 ～ 1.0)</label>
+        <input type="number" id="bgmVolume" value="0.2" step="0.1" min="0" max="1">
+      </div>
+
+      <div>
+        <label>縦書き日本語テロップ</label>
+        <textarea id="telopText" rows="3" placeholder="森林文化アカデミー&#10;オープンキャンパス開催！"></textarea>
+      </div>
+
+      <div>
+        <label>テロップフォントサイズ</label>
+        <input type="number" id="fontSize" value="70">
+      </div>
+
+      <button class="btn-submit" id="renderBtn">MP4動画を生成・保存</button>
+      <div id="progressLog" style="font-size: 0.75rem; margin-top: 8px; color: var(--text-sub);"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const { FFmpeg } = FFmpegWasm;
+  const { fetchFile } = FFmpegUtil;
+  let ffmpeg = null;
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    loadPRIndex();
+    drawVerticalText();
+    
+    document.getElementById('telopText').addEventListener('input', drawVerticalText);
+    document.getElementById('fontSize').addEventListener('input', drawVerticalText);
+    document.getElementById('renderBtn').addEventListener('click', processVideo);
+  });
+
+  async function loadPRIndex() {
+    try {
+      const res = await fetch('./pr-video-index.json');
+      const data = await res.json();
+      document.getElementById('statusText').innerText = `最終更新: ${data.updatedAt} (${data.totalCount}件の素材)`;
+
+      const container = document.getElementById('materialsGrid');
+      container.innerHTML = '';
+      data.materials.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'video-card';
+        const thumbUrl = `[suspicious link removed]{item.id}`;
+        div.innerHTML = `
+          <div class="thumb-wrapper">
+            ${item.isUsed ? '<span class="used-badge">使用済</span>' : ''}
+            <img src="${thumbUrl}" alt="thumb">
+          </div>
+          <div class="card-info">
+            <div class="card-title">${item.name}</div>
+            <div class="card-date">${item.createdTime}</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    } catch (e) {
+      document.getElementById('materialsGrid').innerText = 'pr-video-index.json の読み込み待ちです（GAS実行後に表示されます）。';
+    }
+  }
+
+  function drawVerticalText() {
+    const canvas = document.getElementById('telopCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const text = document.getElementById('telopText').value;
+    if (!text) return;
+
+    const fontSize = parseInt(document.getElementById('fontSize').value) || 70;
+    ctx.font = `bold ${fontSize}px 'Noto Sans JP', sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 8;
+    ctx.textBaseline = 'top';
+
+    const lines = text.split('\n');
+    const xStart = canvas.width - 150;
+    const lineSpacing = fontSize * 1.4;
+
+    lines.forEach((line, lineIndex) => {
+      const x = xStart - (lineIndex * lineSpacing);
+      let y = 150;
+
+      for (let i = 0; i < line.length; i++) {
+        let char = line[i];
+        ctx.save();
+        if (['ー', '-', '～', '—'].includes(char)) {
+          ctx.translate(x + fontSize / 2, y + fontSize / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.strokeText(char, -fontSize / 2, -fontSize / 2);
+          ctx.fillText(char, -fontSize / 2, -fontSize / 2);
+        } else if (['、', '。'].includes(char)) {
+          ctx.translate(x + fontSize * 0.6, y - fontSize * 0.4);
+          ctx.strokeText(char, 0, 0);
+          ctx.fillText(char, 0, 0);
+        } else {
+          ctx.strokeText(char, x, y);
+          ctx.fillText(char, x, y);
+        }
+        ctx.restore();
+        y += fontSize * 1.1;
+      }
+    });
+  }
+
+  async function processVideo() {
+    const log = document.getElementById('progressLog');
+    const renderBtn = document.getElementById('renderBtn');
+    renderBtn.disabled = true;
+    log.innerText = 'FFmpegエンジンを準備中...';
+
+    if (!ffmpeg) {
+      ffmpeg = new FFmpeg();
+      await ffmpeg.load();
+    }
+
+    try {
+      const videoFiles = document.getElementById('videoFileInput').files;
+      if (videoFiles.length === 0) {
+        alert('編集する動画ファイルを選択してください。');
+        renderBtn.disabled = false;
+        return;
+      }
+
+      log.innerText = '素材読み込み中...';
+      await ffmpeg.writeFile('input0.mp4', await fetchFile(videoFiles[0]));
+
+      const canvas = document.getElementById('telopCanvas');
+      const telopBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      await ffmpeg.writeFile('telop.png', await fetchFile(telopBlob));
+
+      const bgmFiles = document.getElementById('bgmFileInput').files;
+      let hasBgm = bgmFiles.length > 0;
+      if (hasBgm) {
+        await ffmpeg.writeFile('bgm.mp3', await fetchFile(bgmFiles[0]));
+      }
+
+      const start = document.getElementById('startTime').value || 0;
+      const end = document.getElementById('endTime').value || 10;
+      const bgmVol = document.getElementById('bgmVolume').value || 0.2;
+
+      log.innerText = '動画を処理中 (数分かかる場合があります)...';
+
+      let filterComplex = `[0:v]trim=start=${start}:end=${end},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920[vcrop];[vcrop][1:v]overlay=0:0[vout]`;
+      let args = ['-i', 'input0.mp4', '-i', 'telop.png'];
+
+      if (hasBgm) {
+        args.push('-i', 'bgm.mp3');
+        filterComplex += `;[0:a]atrim=start=${start}:end=${end},asetpts=PTS-STARTPTS[va];[2:a]volume=${bgmVol}[bgma];[va][bgma]amix=inputs=2:duration=first[aout]`;
+        args.push('-filter_complex', filterComplex, '-map', '[vout]', '-map', '[aout]');
+      } else {
+        args.push('-filter_complex', filterComplex, '-map', '[vout]', '-map', '0:a?');
+      }
+
+      args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', 'output.mp4');
+      await ffmpeg.exec(args);
+
+      log.innerText = '完了！ダウンロード中...';
+      const data = await ffmpeg.readFile('output.mp4');
+      const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pr_short_video_${Date.now()}.mp4`;
+      a.click();
+    } catch (err) {
+      console.error(err);
+      log.innerText = 'エラー: ' + err.message;
+    } finally {
+      renderBtn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
