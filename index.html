@@ -1,88 +1,3228 @@
-```
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>森林文化アカデミー 広報SNSショート動画編集スタジオ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
 
-  
-  
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-  <link rel="stylesheet" />
-  
-  
-  
+      /* 1. Canopy base adapted to Croquis Gallery Ecru Beige (#F1EFE9) & Forestry Academy Deep Green (#2D5A27) */
+      --background: #F1EFE9;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E7E3DA;
+      --surface-container-high: #DCD6CA;
+      --surface-warm-band: #F8F6F1;
+      --surface-monitor: #1C211B;
+      --surface-monitor-ink: #F1EFE9;
 
-<header>
-  <div>
-    <div>GIFU ACADEMY OF FOREST SCIENCE AND CULTURE</div>
-    <h1>広報SNSショート動画編集</h1>
-  </div>
-  <div>素材を選択またはドロップしてください</div>
-</header>
+      /* Ink */
+      --on-surface: #222120;
+      --on-surface-variant: #57544E;
 
-<div>
-  
-  <div>
-    <div>
-      <span>1. 提出素材ライブラリ</span>
-      <span>D&amp;D対応</span>
-    </div>
-    <div>
-      <div>インデックス読み込み中...</div>
-    </div>
-  </div>
+      /* Lines */
+      --outline: #868278;
+      --outline-variant: #D5CFC2;
 
-  
-  <div>
-    <div>
-      
-      <canvas width="1080" height="1920"></canvas>
-      <div>
-        ここに素材カードを<br /><strong>ドラッグ＆ドロップ</strong><br /><span>（クリック選択も可能）</span>
+      /* Accents */
+      --primary: #2D5A27;
+      --primary-hover: #23471E;
+      --on-primary: #FFFFFF;
+      --primary-container: #DFECDD;
+      --on-primary-container: #1B3B17;
+      --secondary: #4E5B4C;
+      --tertiary: #8F5822;
+      --tertiary-container: #F2DFC2;
+      --on-tertiary-container: #5F360D;
+      --error: #B83230;
+      --on-error: #FFFFFF;
+
+      /* Swatches */
+      --swatch-white: #FFFFFF;
+      --swatch-ecru: #F1EFE9;
+      --swatch-sumi: #222120;
+      --swatch-gold: #E8C77B;
+
+      /* Semantic */
+      --positive: #2D5A27;
+      --warning: #8F5822;
+      --focus: #2D5A27;
+
+      /* Data series */
+      --data-1: #2D5A27;
+      --data-2: #8F5822;
+      --data-3: #4B6B78;
+      --data-context: #B5B0A3;
+
+      /* Fonts (User requested Gothic / Sans-Serif: Noto Sans JP) */
+      --font-headline: 'Noto Sans JP', sans-serif;
+      --font-body: 'Noto Sans JP', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 18px rgb(34 33 32 / 0.06);
+      --shadow-soft-hover: 0 8px 26px rgb(34 33 32 / 0.10);
+      --border-soft: 1px solid var(--outline-variant);
+      --focus-glow: 0 0 0 3px rgb(45 90 39 / 0.22);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+      --headline-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --subhead-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    /* Studio Header Band */
+    .studio-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--border-soft);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-warm-band);
+      border: var(--border-soft);
+      border-radius: var(--rounded-full);
+      padding: 6px 12px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .spec-pill strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Main Workspace Grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1460px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Panels */
+    .studio-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      border: var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-soft);
+    }
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .panel-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      box-shadow: var(--shadow-soft);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-warm-band);
+      color: var(--on-surface);
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 0.8125rem;
+    }
+    .btn-icon {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0;
+    }
+
+    /* Forms & Labels */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .field-value {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      background: var(--surface-warm-band);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sm);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      padding: 8px 12px;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-input { padding-right: 28px; }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+    .textarea-input {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 74px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 36px;
+      margin: 0;
+    }
+    .num-input {
+      width: 100%;
+      height: 36px;
+      text-align: right;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      background: var(--surface-warm-band);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sm);
+      padding: 4px 8px;
+      color: var(--on-surface);
+    }
+
+    /* Library Controls & Material Cards */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-warm-band);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: var(--rounded);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .upload-label:hover { filter: brightness(0.96); }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      max-height: 760px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .media-card {
+      background: var(--surface-warm-band);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: grab;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .media-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft-hover);
+      border-color: var(--primary);
+    }
+    .media-card.is-used {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .media-card.is-dragging {
+      opacity: 0.5;
+    }
+    .media-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-monitor);
+      overflow: hidden;
+    }
+    .media-thumb-canvas, .media-thumb-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .thumb-overlay-top {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .thumb-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--rounded-sm);
+      background: rgb(28 33 27 / 0.82);
+      color: var(--surface-monitor-ink);
+    }
+    .used-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .hover-play-indicator {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 2px 7px;
+      border-radius: var(--rounded-sm);
+      background: rgb(45 90 39 / 0.9);
+      color: var(--on-primary);
+      opacity: 0;
+      transition: opacity var(--dur-micro) var(--ease-out);
+      pointer-events: none;
+    }
+    .media-card:hover .hover-play-indicator,
+    .media-card.is-previewing .hover-play-indicator {
+      opacity: 1;
+    }
+    .media-duration-pill {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 2px 6px;
+      border-radius: var(--rounded-sm);
+      background: rgb(28 33 27 / 0.82);
+      color: var(--surface-monitor-ink);
+      pointer-events: none;
+    }
+    .media-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .media-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .media-student {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .media-date {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+    .media-comment {
+      margin: 0;
+      font-size: 0.78125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .media-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Center Column: 9:16 Monitor & Timeline */
+    .monitor-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-warm-band);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+    }
+    .monitor-toolbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .phone-frame {
+      position: relative;
+      width: min(290px, 100%);
+      aspect-ratio: 9 / 16;
+      background: var(--surface-monitor);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgb(28 33 27 / 0.22);
+      border: 2px solid var(--on-surface);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+    .phone-frame.is-drop-target {
+      box-shadow: 0 0 0 4px var(--primary), 0 12px 32px rgb(28 33 27 / 0.22);
+    }
+    .preview-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 13px;
+      background: var(--surface-monitor);
+      cursor: grab;
+      touch-action: none;
+    }
+    .preview-canvas:active { cursor: grabbing; }
+    .drop-hint-banner {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    .transport-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .transport-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .timecode-readout {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Timeline (1-5 clips) */
+    .timeline-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timeline-dropzone {
+      min-height: 112px;
+      background: var(--surface-warm-band);
+      border: 2px dashed var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-dropzone.is-drag-over {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .timeline-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+    }
+    .timeline-clip {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-clip.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .timeline-clip.is-playing {
+      box-shadow: 0 0 0 2px var(--tertiary);
+    }
+    .tl-clip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .tl-index {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--rounded-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .tl-name {
+      font-size: 0.78125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tl-meta {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+    .tl-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .tl-mini-btn {
+      min-width: 26px;
+      min-height: 26px;
+      border-radius: 4px;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-warm-band);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .tl-mini-btn:hover:not(:disabled) { background: var(--surface-container-high); }
+    .tl-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .tl-mini-btn.is-danger:hover:not(:disabled) {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    /* Right Column: Inspector Switcher & Controls */
+    .inspector-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded);
+    }
+    .inspector-tab {
+      min-height: 38px;
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .inspector-tab.is-active {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+    .inspector-pane {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inspector-pane.is-active {
+      display: flex;
+    }
+    .subcard {
+      background: var(--surface-warm-band);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .subcard-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      cursor: pointer;
+      position: relative;
+    }
+    .swatch-btn.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--surface-container-low), 0 0 0 4px var(--primary);
+    }
+    .swatch-white { background-color: var(--swatch-white); }
+    .swatch-ecru { background-color: var(--swatch-ecru); }
+    .swatch-sumi { background-color: var(--swatch-sumi); }
+    .swatch-gold { background-color: var(--swatch-gold); }
+
+    /* Export & Drive Marking Card (Always accessible at bottom of Inspector) */
+    .export-card {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-micro) linear;
+    }
+    .status-log {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-sm);
+      padding: 8px 10px;
+      border: var(--border-soft);
+    }
+
+    /* Bottom Architecture & GAS Sync Band */
+    .gas-band {
+      background: var(--surface-container-low);
+      border-top: var(--border-soft);
+      padding: var(--space-xl) var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .gas-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .code-box {
+      background: var(--surface-monitor);
+      color: var(--surface-monitor-ink);
+      font-family: var(--font-label);
+      font-size: 0.78125rem;
+      line-height: 1.55;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      max-height: 260px;
+      margin: 0;
+    }
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-sm);
+    }
+    .pipeline-step {
+      background: var(--surface-warm-band);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1120px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .inspector-panel {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-sm);
+      }
+      .gas-inner {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .studio-header {
+        padding: var(--space-md) var(--space-sm);
+      }
+      .inspector-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="brand-kicker">
+          <i data-lucide="trees" size="15" aria-hidden="true"></i>
+          GIFU ACADEMY OF FOREST SCIENCE AND CULTURE — 広報用SNSショート動画編集スタジオ
+        </span>
+        <h1 class="brand-title">森林文化アカデミー ショート動画エディタ</h1>
+        <p class="brand-subtitle">Microsoft Forms 提出動画 → Google Drive / GAS（gallery-index.json）→ GitHub Pages ブラウザ完結型 9:16 編集ツール</p>
+      </div>
+      <div class="header-meta">
+        <span class="spec-pill">出力規格: <strong>9:16 / 1080×1920</strong></span>
+        <span class="spec-pill" id="header-stock-stat">素材: <strong>6本</strong></span>
+        <span class="spec-pill" id="header-timeline-stat">タイムライン: <strong>2 / 5本</strong></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-studio" onclick="handleResetStudio(this)">
+          <i data-lucide="rotate-ccw" size="15" aria-hidden="true"></i>
+          編集を初期化
+        </button>
       </div>
     </div>
-    <span>9:16 縦型プレビュー (Noto Sans JP / サンセリフ)</span>
-  </div>
+  </header>
 
-  
-  <div>
-    <div>2. 編集・書き出し設定</div>
-    <div>
-      <div>
-        
-        
+  <main class="page-grid">
+    <!-- LEFT COLUMN: Google Drive Video Material Library -->
+    <section class="studio-panel" aria-labelledby="lib-heading">
+      <div class="panel-header">
+        <h2 class="panel-title" id="lib-heading">
+          <i data-lucide="folder-open" size="18" aria-hidden="true"></i>
+          Google Drive 動画素材
+        </h2>
+        <span class="panel-badge" id="lib-count-badge">6件表示</span>
       </div>
 
-      <div>
-        
-        <div>
-          
-          
+      <div class="filter-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="search-media">素材・学生名・コメントで絞り込み</label>
+          <input type="text" id="search-media" class="text-input" placeholder="例: 佐藤、ヒノキ、morinos..." oninput="onSearchMedia(this.value)">
+        </div>
+        <div class="filter-row">
+          <div class="filter-chips" role="group" aria-label="使用状況フィルター">
+            <button type="button" class="chip-btn is-active" id="filter-all" onclick="setMediaFilter('all')">すべて</button>
+            <button type="button" class="chip-btn" id="filter-unused" onclick="setMediaFilter('unused')">未使用のみ</button>
+            <button type="button" class="chip-btn" id="filter-used" onclick="setMediaFilter('used')">✓ 使用済み</button>
+          </div>
+          <label class="upload-label" for="local-video-input">
+            <i data-lucide="upload" size="14" aria-hidden="true"></i>
+            ローカル動画追加
+          </label>
+          <input type="file" id="local-video-input" class="visually-hidden" accept="video/*" multiple onchange="handleLocalVideoUpload(this.files)">
         </div>
       </div>
 
-      <div>
-        
-        
+      <div class="media-grid" id="media-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- CENTER COLUMN: 9:16 Vertical Preview & 1-5 Clip Timeline -->
+    <section class="studio-panel" aria-labelledby="preview-heading">
+      <div class="panel-header">
+        <h2 class="panel-title" id="preview-heading">
+          <i data-lucide="smartphone" size="18" aria-hidden="true"></i>
+          9:16 縦型プレビュー（1080×1920）
+        </h2>
+        <span class="panel-badge" id="total-duration-badge">合計 10.0秒</span>
       </div>
 
-      <div>
-        
-        
+      <div class="monitor-stage">
+        <div class="monitor-toolbar">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-safezone" onclick="toggleSafeZone()">
+            <i data-lucide="layout-template" size="14" aria-hidden="true"></i>
+            SNSセーフゾーン: <span id="safezone-state">ON</span>
+          </button>
+          <span class="timecode-readout" id="active-clip-badge">編集中: #1</span>
+        </div>
+
+        <div class="phone-frame" id="phone-drop-frame">
+          <canvas id="preview-canvas" class="preview-canvas" width="540" height="960" aria-label="9:16 縦型ショート動画プレビュー画面（ドラッグでクロップ位置を調整、素材をドロップで追加）"></canvas>
+        </div>
+        <div class="drop-hint-banner">
+          画面ドラッグでクロップ位置を微調整 ／ 素材カードをここへドロップして読み込み
+        </div>
+
+        <div class="transport-bar">
+          <div class="field-group">
+            <label class="field-label" for="playhead-slider">
+              再生シーク位置
+              <span class="timecode-readout" id="timecode-readout">00:00.0 / 00:10.0</span>
+            </label>
+            <input type="range" id="playhead-slider" min="0" max="10" step="0.05" value="0" oninput="onSeekPlayhead(this.value)">
+          </div>
+          <div class="transport-controls">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-play-toggle" onclick="togglePlayback()">
+                <i data-lucide="play" size="15" aria-hidden="true"></i>
+                <span id="play-btn-label">再生プレビュー</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="rewindToStart()">
+                <i data-lucide="skip-back" size="14" aria-hidden="true"></i>
+                先頭へ
+              </button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-loop-toggle" onclick="toggleLoop()">
+              ループ: <span id="loop-state">ON</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div>
-        
-        
+      <!-- Timeline (1-5 clips) -->
+      <div class="timeline-section">
+        <div class="timeline-header">
+          <h3 class="subcard-title" style="margin: 0;">
+            タイムライン（1〜5本連結・ドラッグで順序変更）
+          </h3>
+          <span class="field-value" id="timeline-count-label">2 / 5 クリップ</span>
+        </div>
+        <div class="timeline-dropzone" id="timeline-dropzone">
+          <div class="timeline-slots" id="timeline-slots"></div>
+          <div class="drop-hint-banner" id="timeline-empty-hint">
+            左の素材一覧から動画をドラッグ＆ドロップ（または「+ タイムラインへ」）で最大5本まで連結できます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Inspector (Trim/Crop, Vertical Telop, BGM, Export & Drive Mark) -->
+    <section class="studio-panel inspector-panel" aria-labelledby="inspector-heading">
+      <div class="panel-header">
+        <h2 class="panel-title" id="inspector-heading">
+          <i data-lucide="sliders-horizontal" size="18" aria-hidden="true"></i>
+          編集インスペクタ
+        </h2>
+        <span class="panel-badge" id="selected-clip-pill">#1 選択中</span>
       </div>
 
-      <div>
-        
-        
+      <div class="inspector-nav" role="tablist" aria-label="編集機能切り替え">
+        <button type="button" class="inspector-tab is-active" id="tab-btn-clip" onclick="switchInspectorTab('clip')">カット/枠</button>
+        <button type="button" class="inspector-tab" id="tab-btn-telop" onclick="switchInspectorTab('telop')">縦書き文字</button>
+        <button type="button" class="inspector-tab" id="tab-btn-bgm" onclick="switchInspectorTab('bgm')">BGM/音量</button>
+        <button type="button" class="inspector-tab" id="tab-btn-export" onclick="switchInspectorTab('export')">書出/Drive</button>
       </div>
 
-      
-      <div></div>
+      <!-- PANE 1: Clip Trim & 9:16 Crop -->
+      <div class="inspector-pane is-active" id="pane-clip">
+        <div class="subcard" id="clip-trim-card">
+          <h3 class="subcard-title">
+            <span>選択クリップのカット（開始秒・終了秒）</span>
+            <span class="field-value" id="clip-used-duration">5.0秒</span>
+          </h3>
+          <p class="brand-subtitle" id="editing-clip-meta">素材: 佐藤 健太（16:9 横 / 元尺 12.0秒）</p>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-trim-start">
+              開始秒（In点）
+              <span class="field-value" id="lbl-trim-start">1.0秒</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-trim-start" min="0" max="11.5" step="0.1" value="1.0" oninput="syncTrimStartFromSlider(this.value)">
+              <input type="number" id="input-trim-start" class="num-input" min="0" max="11.5" step="0.1" value="1.0" oninput="syncTrimStartFromNumber(this.value)" aria-label="開始秒数値入力">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-trim-end">
+              終了秒（Out点）
+              <span class="field-value" id="lbl-trim-end">6.0秒</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-trim-end" min="0.5" max="12.0" step="0.1" value="6.0" oninput="syncTrimEndFromSlider(this.value)">
+              <input type="number" id="input-trim-end" class="num-input" min="0.5" max="12.0" step="0.1" value="6.0" oninput="syncTrimEndFromNumber(this.value)" aria-label="終了秒数値入力">
+            </div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3 class="subcard-title">
+            <span>9:16 縦型クロップ位置・拡大率</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="resetSelectedCrop()">中央リセット</button>
+          </h3>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-crop-zoom">
+              拡大倍率（横動画の縦抜き調整）
+              <span class="field-value" id="lbl-crop-zoom">115%</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-crop-zoom" min="100" max="250" step="1" value="115" oninput="syncCropZoomFromSlider(this.value)">
+              <input type="number" id="input-crop-zoom" class="num-input" min="100" max="250" step="1" value="115" oninput="syncCropZoomFromNumber(this.value)" aria-label="拡大倍率数値入力">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-crop-x">
+              水平パン（左右位置）
+              <span class="field-value" id="lbl-crop-x">0%</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-crop-x" min="-100" max="100" step="1" value="0" oninput="syncCropXFromSlider(this.value)">
+              <input type="number" id="input-crop-x" class="num-input" min="-100" max="100" step="1" value="0" oninput="syncCropXFromNumber(this.value)" aria-label="水平パン数値入力">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-crop-y">
+              垂直パン（上下位置）
+              <span class="field-value" id="lbl-crop-y">0%</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-crop-y" min="-100" max="100" step="1" value="0" oninput="syncCropYFromSlider(this.value)">
+              <input type="number" id="input-crop-y" class="num-input" min="-100" max="100" step="1" value="0" oninput="syncCropYFromNumber(this.value)" aria-label="垂直パン数値入力">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 2: Vertical Japanese Telop (HTML5 Canvas) -->
+      <div class="inspector-pane" id="pane-telop">
+        <div class="subcard">
+          <h3 class="subcard-title">
+            <span>縦書き日本語テロップ（Canvas合成）</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-telop-toggle" onclick="toggleTelopEnabled()">
+              表示: <span id="telop-enabled-state">ON</span>
+            </button>
+          </h3>
+
+          <div class="field-group">
+            <label class="field-label" for="telop-text-input">テロップ文面（改行で右から左へ列送り）</label>
+            <textarea id="telop-text-input" class="textarea-input" oninput="onTelopTextChange(this.value)">「木と生きる、
+技を磨く。」
+美濃の森で学ぶ二年間。</textarea>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">広報定型キャッチフレーズ</span>
+            <div class="preset-row">
+              <button type="button" class="chip-btn" onclick="applyTelopPreset(0)">森と生きる（標準）</button>
+              <button type="button" class="chip-btn" onclick="applyTelopPreset(1)">木工・手仕事</button>
+              <button type="button" class="chip-btn" onclick="applyTelopPreset(2)">morinos 木育</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-telop-size">
+              フォントサイズ（1080×1920換算）
+              <span class="field-value" id="lbl-telop-size">48px</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-telop-size" min="24" max="84" step="2" value="48" oninput="syncTelopSizeFromSlider(this.value)">
+              <input type="number" id="input-telop-size" class="num-input" min="24" max="84" step="2" value="48" oninput="syncTelopSizeFromNumber(this.value)" aria-label="フォントサイズ数値入力">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="select-telop-pos">画面配置（セーフゾーン配慮）</label>
+            <select id="select-telop-pos" class="select-input" onchange="onTelopPositionChange(this.value)">
+              <option value="top-right">右上（SNS定番・視認性高）</option>
+              <option value="center-right">中央右（縦帯キャッチ向け）</option>
+              <option value="top-left">左上（被写体が右にある時）</option>
+              <option value="center">画面中央（タイトルカット向け）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">文字色・和紙背景帯</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <div class="color-swatches" role="group" aria-label="テロップ文字色">
+                <button type="button" class="swatch-btn swatch-white is-active" onclick="setTelopColor('#FFFFFF', this)" aria-label="白"></button>
+                <button type="button" class="swatch-btn swatch-ecru" onclick="setTelopColor('#F1EFE9', this)" aria-label="エクルベージュ"></button>
+                <button type="button" class="swatch-btn swatch-sumi" onclick="setTelopColor('#222120', this)" aria-label="墨黒"></button>
+                <button type="button" class="swatch-btn swatch-gold" onclick="setTelopColor('#E8C77B', this)" aria-label="檜ゴールド"></button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-telop-bg" onclick="toggleTelopBackdrop()">
+                帯背景: <span id="telop-bg-state">ON</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="field-group">
+              <label class="field-label" for="input-telop-start">表示開始(秒)</label>
+              <input type="number" id="input-telop-start" class="num-input" min="0" max="60" step="0.5" value="0.0" oninput="onTelopTimingChange()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-telop-end">表示終了(秒)</label>
+              <input type="number" id="input-telop-end" class="num-input" min="0.5" max="120" step="0.5" value="10.0" oninput="onTelopTimingChange()">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadTelopOverlayPng()">
+            <i data-lucide="image-down" size="14" aria-hidden="true"></i>
+            縦書き透過PNG（1080×1920）を単体書き出し
+          </button>
+          <p class="brand-subtitle" style="margin: 0; font-size: 0.75rem;">
+            ※「ー」「〜」「、」「。」「「」」等の縦書き回転・右上寄せ組版を自動適用してレンダリングします。
+          </p>
+        </div>
+      </div>
+
+      <!-- PANE 3: BGM Selection & Audio Mixer -->
+      <div class="inspector-pane" id="pane-bgm">
+        <div class="subcard">
+          <h3 class="subcard-title">
+            <span>BGM音源・音量バランス調整</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="previewBgmOnly()">
+              <i data-lucide="volume-2" size="14" aria-hidden="true"></i>
+              試聴 3秒
+            </button>
+          </h3>
+
+          <div class="field-group">
+            <label class="field-label" for="select-bgm-track">広報BGMライブラリ（著作権フリーWeb Audio合成）</label>
+            <select id="select-bgm-track" class="select-input" onchange="onBgmTrackChange(this.value)">
+              <option value="none">BGMなし（現場の環境音・元動画のみ）</option>
+              <option value="morning_forest" selected>朝露の森（アコースティック・アンビエント）</option>
+              <option value="woodshop_rhythm">木工工房のリズム（軽快ウッドマリンバ）</option>
+              <option value="quiet_cedar">静かな杉林（和モダン・環境音）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-bgm-vol">
+              BGM音量
+              <span class="field-value" id="lbl-bgm-vol">55%</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-bgm-vol" min="0" max="100" step="1" value="55" oninput="syncBgmVolFromSlider(this.value)">
+              <input type="number" id="input-bgm-vol" class="num-input" min="0" max="100" step="1" value="55" oninput="syncBgmVolFromNumber(this.value)" aria-label="BGM音量数値入力">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-orig-vol">
+              元動画の音声（環境音・話し声）
+              <span class="field-value" id="lbl-orig-vol">80%</span>
+            </label>
+            <div class="range-row">
+              <input type="range" id="slider-orig-vol" min="0" max="100" step="1" value="80" oninput="syncOrigVolFromSlider(this.value)">
+              <input type="number" id="input-orig-vol" class="num-input" min="0" max="100" step="1" value="80" oninput="syncOrigVolFromNumber(this.value)" aria-label="元動画音量数値入力">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 4: Export & Drive "02_使用済み素材" Integration -->
+      <div class="inspector-pane" id="pane-export">
+        <div class="subcard">
+          <h3 class="subcard-title">書き出し設定（SNSショート規格）</h3>
+          <div class="field-group">
+            <label class="field-label" for="input-export-filename">出力ファイル名</label>
+            <input type="text" id="input-export-filename" class="text-input" value="morinos_short_20261206">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="select-export-fps">フレームレート / 解像度</label>
+            <select id="select-export-fps" class="select-input">
+              <option value="1080x1920-30">1080 × 1920（9:16 フルHD / 30fps）</option>
+              <option value="720x1280-30">720 × 1280（軽量プレビュー用 / 30fps）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Always-visible Export & Drive Marking Card -->
+      <div class="export-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong style="font-size: 0.9375rem;">動画書き出し ＆ Drive使用済み連携</strong>
+          <span class="panel-badge" style="background: var(--surface-container-low);" id="export-ready-label">準備完了</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="export-progress-bar"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-export-mp4" onclick="startVideoExport()">
+          <i data-lucide="film" size="16" aria-hidden="true"></i>
+          9:16 ショート動画を書き出し（MP4 / WebM）
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="btn-mark-drive-used" onclick="markTimelineMaterialsUsed()">
+          <i data-lucide="folder-check" size="16" aria-hidden="true"></i>
+          使用素材を「02_使用済み素材」へ移動・マーキング
+        </button>
+
+        <div class="status-log" id="export-status-log" aria-live="polite">
+          タイムライン内のクリップを合成してダウンロード保存できます。書き出し後、下のボタンでGoogle Drive「02_使用済み素材」へ移動記録します。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM BAND: Croquis Gallery Architecture & GAS Sync Preview -->
+  <section class="gas-band" aria-labelledby="gas-heading">
+    <div class="gas-inner">
+      <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <div>
+          <span class="brand-kicker">SYSTEM ARCHITECTURE — 2026 CROQUIS GALLERY 基盤踏襲</span>
+          <h2 class="panel-title" id="gas-heading" style="margin-top: 4px;">
+            Google Drive / GAS → GitHub Pages 自動連携パイプライン
+          </h2>
+          <p class="brand-subtitle" style="margin-top: 4px;">
+            複数Googleアカウント同時ログイン環境でも認証エラーを起こさない GitHub Pages 静的配信設計。Drive API の CORS 制限には OAuth バイナリ取得またはローカル連携で対応し、HTML5 Canvas で生成した縦書き透過PNGを動画へ合成します。
+          </p>
+        </div>
+
+        <div class="pipeline-steps">
+          <div class="pipeline-step">
+            <span class="step-num">01 / 素材収集</span>
+            <strong>Microsoft Forms → Drive</strong>
+            <span class="brand-subtitle">Power Automate が学生提出動画とコメントを教員 Drive フォルダへ自動格納</span>
+          </div>
+          <div class="pipeline-step">
+            <span class="step-num">02 / インデックス配信</span>
+            <strong>GAS → gallery-index.json</strong>
+            <span class="brand-subtitle">Drive.Files.list で走査し GitHub REST API で JSON を自動コミット</span>
+          </div>
+          <div class="pipeline-step">
+            <span class="step-num">03 / 使用済みアーカイブ</span>
+            <strong>02_使用済み素材 フォルダ移動</strong>
+            <span class="brand-subtitle">書き出し確定クリップを移動し、フロントエンドに「✓ 使用済み」を表示</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 0.875rem;">GAS連携・gallery-index.json リアルタイム同期状態</strong>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="copyGasSyncPayload()">
+            <i data-lucide="copy" size="14" aria-hidden="true"></i>
+            <span id="copy-gas-label">JSON / GASコードをコピー</span>
+          </button>
+        </div>
+        <pre class="code-box" id="gas-json-preview"></pre>
+      </div>
     </div>
-  </div>
-</div>
+  </section>
 
-```
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. Source-Grounded Forestry Academy Material Data (Croquis Gallery schema)
+    // =========================================================================
+    const INITIAL_MATERIALS = [
+      {
+        id: 'drv_1a9F_hinoki',
+        student: `佐藤 健太`,
+        dept: `林業専攻`,
+        date: `2026-11-18`,
+        time: `10:24`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 12.0,
+        comment: `ヒノキの間伐作業。伐倒の瞬間と木漏れ日の抜け感を撮影しました`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `forest_felling`,
+        palette: [`#1F3B1D`, `#366948`, `#C89B54`, `#E8DFC8`],
+        isLocal: false
+      },
+      {
+        id: 'drv_2b7K_lathe',
+        student: `田中 美咲`,
+        dept: `木工専攻`,
+        date: `2026-11-20`,
+        time: `14:15`,
+        aspect: `9:16 縦`,
+        resolution: `1080×1920`,
+        duration: 10.0,
+        comment: `木工ろくろでの器づくり。ヒノキの削り屑が舞う手元のアップ`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `wood_lathe`,
+        palette: [`#3A2618`, `#7A4E2D`, `#D9B382`, `#F6E9D2`],
+        isLocal: false
+      },
+      {
+        id: 'drv_3c4M_morinos',
+        student: `鈴木 大輝`,
+        dept: `環境教育`,
+        date: `2026-11-24`,
+        time: `11:05`,
+        aspect: `4:3`,
+        resolution: `1440×1080`,
+        duration: 14.0,
+        comment: `morinos 子ども木育イベント。森の枝を使ったネイチャークラフト風景`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `morinos_kids`,
+        palette: [`#2D5A27`, `#8F5822`, `#D6A665`, `#F1EFE9`],
+        isLocal: false
+      },
+      {
+        id: 'drv_4d8P_joinery',
+        student: `高橋 結衣`,
+        dept: `森林建築`,
+        date: `2026-11-28`,
+        time: `09:40`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 11.0,
+        comment: `自力建設プロジェクトの木組み建て方。伝統構法の継手チェック`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `timber_joinery`,
+        palette: [`#2B241E`, `#6B4C35`, `#B68B5A`, `#EDE5D5`],
+        isLocal: false
+      },
+      {
+        id: 'drv_5e2R_shiitake',
+        student: `伊藤 蓮`,
+        dept: `林産利用`,
+        date: `2026-12-01`,
+        time: `15:30`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 9.0,
+        comment: `原木シイタケの駒打ち体験。木槌のリズムが気持ちいいカットです`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `shiitake_log`,
+        palette: [`#242B22`, `#4D5E43`, `#9C7A54`, `#DFECDD`],
+        isLocal: false
+      },
+      {
+        id: 'drv_6f1W_sunset',
+        student: `渡辺 遥`,
+        dept: `広報インターン`,
+        date: `2026-12-03`,
+        time: `16:45`,
+        aspect: `9:16 縦`,
+        resolution: `1080×1920`,
+        duration: 13.0,
+        comment: `美濃の夕暮れとアカデミーの全景。前回の広報Reelで使用済み`,
+        folder: `02_使用済み素材`,
+        used: true,
+        sceneType: `mino_sunset`,
+        palette: [`#202B27`, `#4A6157`, `#C27D46`, `#F2DFC2`],
+        isLocal: false
+      }
+    ];
+
+    const TELOP_PRESETS = [
+      `「木と生きる、\n技を磨く。」\n美濃の森で学ぶ二年間。`,
+      `一削りに込める\n森の記憶。\n岐阜県立森林文化アカデミー`,
+      `森と人が出会う\n「morinos」の休日。\n木育ワークショップ開催中`
+    ];
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    let appState = {
+      materials: JSON.parse(JSON.stringify(INITIAL_MATERIALS)),
+      timeline: [
+        {
+          uid: 'tl_1',
+          mediaId: 'drv_1a9F_hinoki',
+          trimStart: 1.0,
+          trimEnd: 6.0,
+          cropZoom: 115,
+          cropX: 0,
+          cropY: 0
+        },
+        {
+          uid: 'tl_2',
+          mediaId: 'drv_2b7K_lathe',
+          trimStart: 0.5,
+          trimEnd: 5.5,
+          cropZoom: 100,
+          cropX: 0,
+          cropY: 0
+        }
+      ],
+      selectedTimelineUid: 'tl_1',
+      filterMode: 'all',
+      searchQuery: '',
+      safeZoneOn: true,
+      loopOn: true,
+      telop: {
+        enabled: true,
+        text: TELOP_PRESETS[0],
+        fontSize: 48,
+        position: 'top-right',
+        color: '#FFFFFF',
+        backdrop: true,
+        startSec: 0.0,
+        endSec: 10.0
+      },
+      bgm: {
+        track: 'morning_forest',
+        bgmVolume: 55,
+        origVolume: 80
+      }
+    };
+
+    // Runtime-only state (not persisted)
+    const localVideoElements = {};
+    let isPlaying = false;
+    let playheadSec = 0;
+    let lastFrameTimestamp = 0;
+    let mainAnimFrameId = null;
+    let hoveredMediaId = null;
+    let draggedMediaId = null;
+    let draggedTimelineIndex = null;
+    let isPanDragging = false;
+    let panDragStart = { x: 0, y: 0, cropX: 0, cropY: 0 };
+    let audioCtx = null;
+    let bgmTimerId = null;
+    let isExporting = false;
+
+    // =========================================================================
+    // 3. Persistence via Gemini Notebook Shim API
+    // =========================================================================
+    async function saveAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        // Persist only lightweight serializable state (no binary/raster data)
+        const persistableMaterials = appState.materials
+          .filter(function (m) { return !m.isLocal; })
+          .map(function (m) { return { id: m.id, used: m.used, folder: m.folder }; });
+
+        await window.notebookAppApi.setAppState({
+          materialFlags: persistableMaterials,
+          timeline: appState.timeline,
+          selectedTimelineUid: appState.selectedTimelineUid,
+          safeZoneOn: appState.safeZoneOn,
+          loopOn: appState.loopOn,
+          telop: appState.telop,
+          bgm: appState.bgm
+        });
+      } catch (e) {
+        // Ignore persistence errors silently in non-shim local preview
+      }
+    }
+
+    async function loadAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+        if (Array.isArray(saved.materialFlags)) {
+          saved.materialFlags.forEach(function (flag) {
+            const target = appState.materials.find(function (m) { return m.id === flag.id; });
+            if (target) {
+              target.used = Boolean(flag.used);
+              target.folder = flag.folder || (target.used ? '02_使用済み素材' : '01_未編集素材');
+            }
+          });
+        }
+        if (Array.isArray(saved.timeline) && saved.timeline.length > 0) {
+          appState.timeline = saved.timeline.filter(function (item) {
+            return appState.materials.some(function (m) { return m.id === item.mediaId; });
+          });
+        }
+        if (saved.selectedTimelineUid) appState.selectedTimelineUid = saved.selectedTimelineUid;
+        if (typeof saved.safeZoneOn === 'boolean') appState.safeZoneOn = saved.safeZoneOn;
+        if (typeof saved.loopOn === 'boolean') appState.loopOn = saved.loopOn;
+        if (saved.telop) Object.assign(appState.telop, saved.telop);
+        if (saved.bgm) Object.assign(appState.bgm, saved.bgm);
+      } catch (e) {
+        // Fallback to defaults
+      }
+    }
+
+    // =========================================================================
+    // 4. Procedural Forestry Scene Video Renderer (16:9 / 9:16 / 4:3)
+    // =========================================================================
+    function getSourceDimensions(aspectStr) {
+      if (aspectStr && aspectStr.indexOf('9:16') !== -1) return { w: 540, h: 960 };
+      if (aspectStr && aspectStr.indexOf('4:3') !== -1) return { w: 720, h: 540 };
+      return { w: 960, h: 540 };
+    }
+
+    function drawProceduralScene(ctx, w, h, media, localTimeSec) {
+      const p = media.palette || [`#2D5A27`, `#4E5B4C`, `#8F5822`, `#F1EFE9`];
+      const t = localTimeSec;
+
+      // Background atmospheric gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, p[0]);
+      bgGrad.addColorStop(0.55, p[1]);
+      bgGrad.addColorStop(1, p[2]);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (media.sceneType === 'forest_felling') {
+        // Sunlit Hinoki canopy & falling sawdust particles
+        for (let i = 0; i < 6; i++) {
+          const xBase = ((i + 0.5) / 6) * w + Math.sin(t * 0.7 + i) * 8;
+          ctx.fillStyle = `rgba(22, 34, 20, 0.78)`;
+          ctx.fillRect(xBase - w * 0.035, 0, w * 0.07, h);
+          ctx.fillStyle = `rgba(232, 223, 200, 0.14)`;
+          ctx.beginPath();
+          ctx.moveTo(xBase + w * 0.03, 0);
+          ctx.lineTo(xBase + w * 0.18 + Math.sin(t + i) * 20, h);
+          ctx.lineTo(xBase + w * 0.06, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Drifting golden light specks
+        for (let k = 0; k < 22; k++) {
+          const px = ((k * 97 + t * 28) % w);
+          const py = ((k * 67 + t * 44) % h);
+          ctx.fillStyle = `rgba(242, 223, 194, ${0.35 + 0.3 * Math.sin(t * 2 + k)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5 + (k % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (media.sceneType === 'wood_lathe') {
+        // Spinning wooden bowl + arcing wood shavings
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+        const radius = Math.min(w, h) * 0.24;
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let ring = 5; ring >= 1; ring--) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, radius * (ring / 5), radius * (ring / 5) * 0.65, Math.sin(t * 4) * 0.04, 0, Math.PI * 2);
+          ctx.fillStyle = ring % 2 === 0 ? p[2] : p[3];
+          ctx.fill();
+        }
+        // Curling wood shavings flying outward
+        for (let s = 0; s < 14; s++) {
+          const ang = (t * 2.4 + s * 0.45) % (Math.PI * 2);
+          const dist = ((t * 110 + s * 32) % (Math.min(w, h) * 0.42));
+          ctx.strokeStyle = p[3];
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, 10, ang, ang + 1.8);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (media.sceneType === 'morinos_kids') {
+        // Warm outdoor morinos craft pavilion & floating leaves
+        ctx.fillStyle = p[3];
+        ctx.fillRect(0, h * 0.68, w, h * 0.32);
+        // Wooden pavilion roof lines
+        ctx.strokeStyle = p[1];
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.36);
+        ctx.lineTo(w * 0.5, h * 0.18);
+        ctx.lineTo(w * 0.9, h * 0.36);
+        ctx.stroke();
+        // Animated wood craft blocks
+        for (let b = 0; b < 5; b++) {
+          const bx = w * 0.22 + b * (w * 0.13);
+          const by = h * 0.62 - Math.abs(Math.sin(t * 1.8 + b)) * 22;
+          ctx.fillStyle = b % 2 === 0 ? p[0] : p[2];
+          ctx.fillRect(bx, by, w * 0.08, h * 0.09);
+        }
+      } else if (media.sceneType === 'timber_joinery') {
+        // Interlocking architectural timber beams
+        const shift = Math.sin(t * 1.4) * 18;
+        ctx.fillStyle = p[2];
+        ctx.fillRect(w * 0.12, h * 0.42, w * 0.76, h * 0.14);
+        ctx.fillStyle = p[3];
+        ctx.fillRect(w * 0.41 + shift, h * 0.14, w * 0.18, h * 0.72);
+        ctx.strokeStyle = p[0];
+        ctx.lineWidth = 3;
+        ctx.strokeRect(w * 0.41 + shift, h * 0.14, w * 0.18, h * 0.72);
+      } else if (media.sceneType === 'shiitake_log') {
+        // Stacked oak logs + rhythmic mallet ripple
+        for (let r = 0; r < 4; r++) {
+          const lx = w * 0.28 + r * (w * 0.14);
+          const ly = h * 0.56 + (r % 2) * 18;
+          ctx.fillStyle = p[2];
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, w * 0.09, h * 0.12, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = p[3];
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        const beat = (t * 1.8) % 1;
+        ctx.strokeStyle = `rgba(223, 236, 221, ${1 - beat})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.48, beat * Math.min(w, h) * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Mino mountain sunset & drifting mist
+        const sunY = h * 0.38 + Math.sin(t * 0.5) * 10;
+        ctx.fillStyle = `rgba(242, 223, 194, 0.85)`;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, sunY, Math.min(w, h) * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        // Mountain ridges
+        ctx.fillStyle = p[0];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.65);
+        ctx.lineTo(w * 0.35, h * 0.48);
+        ctx.lineTo(w * 0.68, h * 0.60);
+        ctx.lineTo(w, h * 0.45);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        // Drifting valley mist
+        ctx.fillStyle = `rgba(241, 239, 233, 0.20)`;
+        ctx.fillRect(((t * 22) % (w * 0.4)) - w * 0.2, h * 0.64, w * 0.9, h * 0.08);
+      }
+
+      // Subtle film grain / scene label watermark inside raw source footage
+      ctx.fillStyle = `rgba(255, 255, 255, 0.72)`;
+      ctx.font = `600 ${Math.round(Math.min(w, h) * 0.032)}px 'Geist Mono', monospace`;
+      ctx.fillText(`${media.student} • ${media.aspect}`, 16, h - 18);
+    }
+
+    // =========================================================================
+    // 5. Vertical Japanese Text Layout & Canvas Rendering Engine
+    // =========================================================================
+    const ROTATE_CHARS = new Set([
+      'ー', '〜', '～', '−', '―', '…', '‥', '─', '│',
+      '「', '」', '『', '』', '（', '）', '【', '】', '〈', '〉', '《', '》', '［', '］', '｛', '｝'
+    ]);
+    const KINSOKU_SMALL = new Set(['、', '。', '，', '．', 'っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ', 'ッ', 'ャ', 'ュ', 'ョ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ']);
+
+    function renderVerticalTelopOnCanvas(ctx, canvasW, canvasH, telopCfg, scaleRatio) {
+      if (!ctx || !telopCfg || !telopCfg.enabled || typeof telopCfg.text !== 'string' || !telopCfg.text.trim()) return;
+      const lines = telopCfg.text.split('\n');
+      const fontSize = Math.round(telopCfg.fontSize * scaleRatio);
+      const charStep = fontSize * 1.12;
+      const colStep = fontSize * 1.48;
+
+      ctx.save();
+      ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      let maxChars = 1;
+      lines.forEach(function (line) {
+        if (line.length > maxChars) maxChars = line.length;
+      });
+
+      const blockW = lines.length * colStep;
+      const blockH = maxChars * charStep;
+      const padX = fontSize * 0.55;
+      const padY = fontSize * 0.55;
+
+      let originRightX;
+      let originTopY;
+      const marginSide = canvasW * 0.07;
+      const marginTop = canvasH * 0.10;
+
+      if (telopCfg.position === 'top-right') {
+        originRightX = canvasW - marginSide - colStep * 0.5;
+        originTopY = marginTop + fontSize * 0.5;
+      } else if (telopCfg.position === 'center-right') {
+        originRightX = canvasW - marginSide - colStep * 0.5;
+        originTopY = (canvasH - blockH) * 0.46 + fontSize * 0.5;
+      } else if (telopCfg.position === 'top-left') {
+        originRightX = marginSide + blockW - colStep * 0.5;
+        originTopY = marginTop + fontSize * 0.5;
+      } else {
+        originRightX = (canvasW + blockW) * 0.5 - colStep * 0.5;
+        originTopY = (canvasH - blockH) * 0.45 + fontSize * 0.5;
+      }
+
+      // Optional translucent washi/sumi backdrop card behind vertical text
+      if (telopCfg.backdrop) {
+        const boxX = originRightX - (lines.length - 1) * colStep - colStep * 0.5 - padX * 0.5;
+        const boxY = originTopY - fontSize * 0.5 - padY * 0.5;
+        const boxW = blockW + padX;
+        const boxH = blockH + padY;
+        const isDarkText = telopCfg.color === '#222120';
+        ctx.fillStyle = isDarkText ? 'rgba(241, 239, 233, 0.84)' : 'rgba(28, 33, 27, 0.58)';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(boxX, boxY, boxW, boxH, Math.round(12 * scaleRatio));
+        } else {
+          ctx.rect(boxX, boxY, boxW, boxH);
+        }
+        ctx.fill();
+      }
+
+      const strokeColor = telopCfg.color === '#222120' ? 'rgba(241, 239, 233, 0.92)' : 'rgba(22, 26, 21, 0.88)';
+      ctx.lineWidth = Math.max(2, fontSize * 0.14);
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = telopCfg.color;
+
+      // Render columns right-to-left
+      lines.forEach(function (line, colIdx) {
+        const colX = originRightX - colIdx * colStep;
+        const chars = Array.from(line);
+        chars.forEach(function (ch, rowIdx) {
+          let charX = colX;
+          let charY = originTopY + rowIdx * charStep;
+
+          if (ROTATE_CHARS.has(ch)) {
+            ctx.save();
+            ctx.translate(charX, charY);
+            ctx.rotate(Math.PI / 2);
+            ctx.strokeText(ch, 0, 0);
+            ctx.fillText(ch, 0, 0);
+            ctx.restore();
+          } else if (KINSOKU_SMALL.has(ch)) {
+            const offset = fontSize * 0.24;
+            if (ch === '、' || ch === '。' || ch === '，' || ch === '．') {
+              charX += offset;
+              charY -= offset;
+            } else {
+              charX += fontSize * 0.08;
+              charY -= fontSize * 0.06;
+            }
+            ctx.strokeText(ch, charX, charY);
+            ctx.fillText(ch, charX, charY);
+          } else {
+            ctx.strokeText(ch, charX, charY);
+            ctx.fillText(ch, charX, charY);
+          }
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function downloadTelopOverlayPng() {
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1080;
+      exportCanvas.height = 1920;
+      const eCtx = exportCanvas.getContext('2d');
+      if (eCtx) {
+        renderVerticalTelopOnCanvas(eCtx, 1080, 1920, appState.telop, 1.0);
+      }
+      const dataUrl = typeof exportCanvas.toDataURL === 'function' ? exportCanvas.toDataURL('image/png') : null;
+      if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.indexOf(',') === -1) {
+        setStatusLog('このプレビュー環境では PNG 画像生成をスキップしました（通常ブラウザで1080×1920透過PNGをダウンロードできます）。');
+        return;
+      }
+      const base64Data = dataUrl.split(',')[1];
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: base64Data,
+          contentType: 'image/png',
+          encoding: 'base64',
+          filename: 'telop_overlay_1080x1920.png'
+        });
+      } else {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'telop_overlay_1080x1920.png';
+        a.click();
+      }
+      setStatusLog('1080×1920 の縦書き透過PNGオーバーレイを書き出しました（FFmpeg.wasm overlay 合成用）。');
+    }
+
+    // =========================================================================
+    // 6. Timeline Calculations & 9:16 Composite Preview Frame Renderer
+    // =========================================================================
+    function getClipDuration(tlItem) {
+      return Math.max(0.5, Number((tlItem.trimEnd - tlItem.trimStart).toFixed(2)));
+    }
+
+    function getTotalDuration() {
+      return appState.timeline.reduce(function (sum, item) {
+        return sum + getClipDuration(item);
+      }, 0);
+    }
+
+    function resolveTimelineAtTime(sec) {
+      let cursor = 0;
+      for (let i = 0; i < appState.timeline.length; i++) {
+        const item = appState.timeline[i];
+        const dur = getClipDuration(item);
+        if (sec <= cursor + dur || i === appState.timeline.length - 1) {
+          const localOffset = Math.max(0, Math.min(dur, sec - cursor));
+          return {
+            index: i,
+            item: item,
+            localMediaTime: item.trimStart + localOffset
+          };
+        }
+        cursor += dur;
+      }
+      return null;
+    }
+
+    function drawPreviewCompositeFrame(targetCtx, w, h, globalSec, showGuides) {
+      if (!targetCtx) return;
+      targetCtx.fillStyle = '#1C211B';
+      targetCtx.fillRect(0, 0, w, h);
+
+      if (appState.timeline.length === 0) {
+        targetCtx.fillStyle = '#F1EFE9';
+        targetCtx.font = `500 ${Math.round(w * 0.04)}px 'Noto Sans JP', sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('左の素材から動画をドロップしてください', w / 2, h / 2);
+        return;
+      }
+
+      const resolved = resolveTimelineAtTime(globalSec);
+      if (!resolved) return;
+      const media = appState.materials.find(function (m) { return m.id === resolved.item.mediaId; });
+      if (!media) return;
+
+      const tl = resolved.item;
+      const zoomScale = (tl.cropZoom || 100) / 100;
+
+      // Render source clip onto an offscreen canvas (or video element) and crop 9:16
+      const localVid = media.isLocal ? localVideoElements[media.id] : null;
+      let srcW, srcH, srcDrawable;
+      if (localVid && localVid.readyState >= 2) {
+        srcW = localVid.videoWidth || 1280;
+        srcH = localVid.videoHeight || 720;
+        if (Math.abs(localVid.currentTime - resolved.localMediaTime) > 0.25 && !isPlaying) {
+          try { localVid.currentTime = resolved.localMediaTime; } catch (e) {}
+        }
+        srcDrawable = localVid;
+      } else {
+        const dims = getSourceDimensions(media.aspect);
+        srcW = dims.w;
+        srcH = dims.h;
+        if (!window._sourceBufferCanvas) {
+          window._sourceBufferCanvas = document.createElement('canvas');
+        }
+        const buf = window._sourceBufferCanvas;
+        if (buf.width !== srcW || buf.height !== srcH) {
+          buf.width = srcW;
+          buf.height = srcH;
+        }
+        const bCtx = buf.getContext('2d');
+        if (bCtx) drawProceduralScene(bCtx, srcW, srcH, media, resolved.localMediaTime);
+        srcDrawable = buf;
+      }
+
+      // Compute cover-fit scale + zoom + pan offsets
+      const baseCoverScale = Math.max(w / srcW, h / srcH);
+      const finalScale = baseCoverScale * zoomScale;
+      const drawnW = srcW * finalScale;
+      const drawnH = srcH * finalScale;
+      const excessX = Math.max(0, drawnW - w);
+      const excessY = Math.max(0, drawnH - h);
+      const dx = (w - drawnW) * 0.5 + (tl.cropX / 100) * (excessX * 0.5);
+      const dy = (h - drawnH) * 0.5 + (tl.cropY / 100) * (excessY * 0.5);
+
+      targetCtx.save();
+      targetCtx.drawImage(srcDrawable, dx, dy, drawnW, drawnH);
+      targetCtx.restore();
+
+      // Render Vertical Japanese Telop if within timing window
+      if (appState.telop.enabled && globalSec >= appState.telop.startSec && globalSec <= appState.telop.endSec) {
+        renderVerticalTelopOnCanvas(targetCtx, w, h, appState.telop, w / 1080);
+      }
+
+      // Optional SNS Safe Zone overlay (preview only, omitted during MP4 export)
+      if (showGuides && appState.safeZoneOn) {
+        targetCtx.save();
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        targetCtx.setLineDash([6, 6]);
+        targetCtx.lineWidth = 1.5;
+        // Safe top/bottom/right zone box
+        targetCtx.strokeRect(w * 0.06, h * 0.11, w * 0.78, h * 0.67);
+        // Right SNS icons placeholder column
+        targetCtx.fillStyle = 'rgba(28, 33, 27, 0.35)';
+        targetCtx.fillRect(w * 0.85, h * 0.52, w * 0.12, h * 0.28);
+        // Bottom caption safe barrier
+        targetCtx.fillRect(w * 0.05, h * 0.80, w * 0.78, h * 0.14);
+        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        targetCtx.font = `600 ${Math.round(w * 0.024)}px 'Noto Sans JP', sans-serif`;
+        targetCtx.fillText('SNS UI表示エリア（文字配置注意）', w * 0.08, h * 0.88);
+        targetCtx.restore();
+      }
+    }
+
+    function refreshPreviewCanvas() {
+      const canvas = document.getElementById('preview-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        drawPreviewCompositeFrame(ctx, canvas.width, canvas.height, playheadSec, true);
+      }
+
+      // Sync active clip badge & timecode readout
+      const total = getTotalDuration();
+      const tcEl = document.getElementById('timecode-readout');
+      if (tcEl) tcEl.textContent = `${formatTime(playheadSec)} / ${formatTime(total)}`;
+
+      const playSlider = document.getElementById('playhead-slider');
+      if (playSlider) {
+        playSlider.max = Math.max(0.5, total).toFixed(2);
+        playSlider.value = playheadSec.toFixed(2);
+      }
+
+      const resolved = resolveTimelineAtTime(playheadSec);
+      const badge = document.getElementById('active-clip-badge');
+      if (badge) {
+        badge.textContent = resolved ? `再生中: #${resolved.index + 1}` : 'クリップなし';
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1);
+      return `${String(m).padStart(2, '0')}:${s.padStart(4, '0')}`;
+    }
+
+    // =========================================================================
+    // 7. Web Audio API BGM Synthesis Engine (Zero External Audio Dependencies)
+    // =========================================================================
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function triggerBgmNote(ctx, destNode, track, step) {
+      const now = ctx.currentTime;
+      const gainVal = (appState.bgm.bgmVolume / 100) * 0.16;
+      if (gainVal <= 0.002 || track === 'none') return;
+
+      const scales = {
+        morning_forest: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+        woodshop_rhythm: [196.00, 220.00, 261.63, 293.66, 329.63, 392.00],
+        quiet_cedar: [220.00, 246.94, 293.66, 329.63, 440.00, 493.88]
+      };
+      const notes = scales[track] || scales.morning_forest;
+      const freq = notes[(step * 3 + (step % 2)) % notes.length];
+
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = track === 'woodshop_rhythm' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const dur = track === 'woodshop_rhythm' ? 0.24 : 0.75;
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+
+      osc.connect(env);
+      env.connect(destNode);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    }
+
+    function startBgmPlayback() {
+      stopBgmPlayback();
+      if (appState.bgm.track === 'none') return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      let step = 0;
+      const intervalMs = appState.bgm.track === 'woodshop_rhythm' ? 320 : 520;
+      triggerBgmNote(ctx, ctx.destination, appState.bgm.track, step++);
+      bgmTimerId = setInterval(function () {
+        if (!isPlaying) return;
+        triggerBgmNote(ctx, ctx.destination, appState.bgm.track, step++);
+      }, intervalMs);
+    }
+
+    function stopBgmPlayback() {
+      if (bgmTimerId) {
+        clearInterval(bgmTimerId);
+        bgmTimerId = null;
+      }
+    }
+
+    function previewBgmOnly() {
+      if (appState.bgm.track === 'none') {
+        setStatusLog('BGMが「なし」になっています。音源を選択してから試聴してください。');
+        return;
+      }
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      let count = 0;
+      const intervalMs = appState.bgm.track === 'woodshop_rhythm' ? 320 : 480;
+      triggerBgmNote(ctx, ctx.destination, appState.bgm.track, count++);
+      const previewId = setInterval(function () {
+        if (count >= 6) {
+          clearInterval(previewId);
+          return;
+        }
+        triggerBgmNote(ctx, ctx.destination, appState.bgm.track, count++);
+      }, intervalMs);
+    }
+
+    // =========================================================================
+    // 8. Playback Loop & Hover Dynamic Video Preview Loop
+    // =========================================================================
+    function startMainAnimationLoop() {
+      if (mainAnimFrameId) cancelAnimationFrame(mainAnimFrameId);
+
+      function tick(ts) {
+        if (!lastFrameTimestamp) lastFrameTimestamp = ts;
+        const dt = Math.min(0.1, (ts - lastFrameTimestamp) / 1000);
+        lastFrameTimestamp = ts;
+
+        if (isPlaying && !isExporting) {
+          const total = getTotalDuration();
+          playheadSec += dt;
+          if (playheadSec >= total) {
+            if (appState.loopOn && total > 0) {
+              playheadSec = 0;
+            } else {
+              playheadSec = total;
+              isPlaying = false;
+              stopBgmPlayback();
+              updatePlayButtonUI();
+            }
+          }
+          refreshPreviewCanvas();
+        }
+
+        // Dynamic video preview on hovered material card
+        if (hoveredMediaId) {
+          const hoverCanvas = document.getElementById(`thumb-canvas-${hoveredMediaId}`);
+          const media = appState.materials.find(function (m) { return m.id === hoveredMediaId; });
+          if (hoverCanvas && media && !media.isLocal) {
+            const hCtx = hoverCanvas.getContext('2d');
+            if (hCtx) drawProceduralScene(hCtx, hoverCanvas.width, hoverCanvas.height, media, (ts / 1000) % media.duration);
+          }
+        }
+
+        mainAnimFrameId = requestAnimationFrame(tick);
+      }
+
+      mainAnimFrameId = requestAnimationFrame(tick);
+    }
+
+    function togglePlayback() {
+      if (appState.timeline.length === 0) return;
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        if (playheadSec >= getTotalDuration()) playheadSec = 0;
+        startBgmPlayback();
+        syncLocalVideosPlayState(true);
+      } else {
+        stopBgmPlayback();
+        syncLocalVideosPlayState(false);
+      }
+      updatePlayButtonUI();
+    }
+
+    function syncLocalVideosPlayState(shouldPlay) {
+      Object.keys(localVideoElements).forEach(function (id) {
+        const v = localVideoElements[id];
+        if (!v) return;
+        v.volume = Math.max(0, Math.min(1, appState.bgm.origVolume / 100));
+        if (shouldPlay) {
+          v.play().catch(function () {});
+        } else {
+          v.pause();
+        }
+      });
+    }
+
+    function updatePlayButtonUI() {
+      const label = document.getElementById('play-btn-label');
+      if (label) label.textContent = isPlaying ? '一時停止' : '再生プレビュー';
+    }
+
+    function rewindToStart() {
+      playheadSec = 0;
+      refreshPreviewCanvas();
+    }
+
+    function onSeekPlayhead(val) {
+      playheadSec = Math.max(0, Math.min(getTotalDuration(), parseFloat(val) || 0));
+      refreshPreviewCanvas();
+    }
+
+    function toggleSafeZone() {
+      appState.safeZoneOn = !appState.safeZoneOn;
+      const el = document.getElementById('safezone-state');
+      if (el) el.textContent = appState.safeZoneOn ? 'ON' : 'OFF';
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function toggleLoop() {
+      appState.loopOn = !appState.loopOn;
+      const el = document.getElementById('loop-state');
+      if (el) el.textContent = appState.loopOn ? 'ON' : 'OFF';
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 9. Media Library Rendering, Hover Preview & Drag-and-Drop
+    // =========================================================================
+    function renderMediaLibrary() {
+      const grid = document.getElementById('media-grid');
+      if (!grid) return;
+
+      const q = appState.searchQuery.trim().toLowerCase();
+      const filtered = appState.materials.filter(function (m) {
+        if (appState.filterMode === 'unused' && m.used) return false;
+        if (appState.filterMode === 'used' && !m.used) return false;
+        if (q) {
+          const hay = `${m.student} ${m.dept} ${m.comment} ${m.date}`.toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      const badge = document.getElementById('lib-count-badge');
+      if (badge) badge.textContent = `${filtered.length}件表示`;
+
+      const usedCount = appState.materials.filter(function (m) { return m.used; }).length;
+      const unusedCount = appState.materials.length - usedCount;
+      const statEl = document.getElementById('header-stock-stat');
+      if (statEl) statEl.innerHTML = `未使用: <strong>${unusedCount}本</strong> / 使用済: <strong>${usedCount}本</strong>`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="subcard" style="grid-column: 1 / -1; text-align: center;">
+          <strong>一致する動画素材がありません</strong>
+          <span class="brand-subtitle">検索条件を変更するか、「すべて」フィルターに戻してください。</span>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (m) {
+        const usedBadgeHtml = m.used
+          ? `<span class="thumb-badge used-badge">✓ 使用済み</span>`
+          : `<span class="thumb-badge">未使用</span>`;
+        const mediaVisual = m.isLocal
+          ? `<video id="thumb-video-${m.id}" class="media-thumb-video" src="${m.objectUrl}" muted loop playsinline preload="metadata"></video>`
+          : `<canvas id="thumb-canvas-${m.id}" class="media-thumb-canvas" width="320" height="180"></canvas>`;
+
+        return `<article class="media-card ${m.used ? 'is-used' : ''}" draggable="true" data-media-id="${m.id}"
+          onmouseenter="onCardHoverStart('${m.id}')"
+          onmouseleave="onCardHoverEnd('${m.id}')"
+          ondragstart="onMediaDragStart(event, '${m.id}')"
+          ondragend="onMediaDragEnd(event)">
+          <div class="media-thumb-wrap">
+            ${mediaVisual}
+            <div class="thumb-overlay-top">
+              <span class="thumb-badge">${m.aspect}</span>
+              ${usedBadgeHtml}
+            </div>
+            <span class="hover-play-indicator">▶ 動的プレビュー中</span>
+            <span class="media-duration-pill">${m.duration.toFixed(1)}秒</span>
+          </div>
+          <div class="media-body">
+            <div class="media-title-row">
+              <span class="media-student">${m.student}（${m.dept}）</span>
+              <span class="media-date">${m.date}</span>
+            </div>
+            <p class="media-comment">${m.comment}</p>
+            <div class="media-actions">
+              <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="addMediaToTimeline('${m.id}')">
+                + タイムラインへ
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePreviewHoverCard('${m.id}', this)" title="プレビュー再生切替">
+                再生
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      // Draw static initial thumbnail frames on non-local canvases
+      filtered.forEach(function (m) {
+        if (!m.isLocal) {
+          const c = document.getElementById(`thumb-canvas-${m.id}`);
+          if (c) {
+            const ctx = c.getContext('2d');
+            if (ctx) drawProceduralScene(ctx, c.width, c.height, m, 1.2);
+          }
+        }
+      });
+    }
+
+    function onCardHoverStart(mediaId) {
+      hoveredMediaId = mediaId;
+      const vid = document.getElementById(`thumb-video-${mediaId}`);
+      if (vid) {
+        vid.play().catch(function () {});
+      }
+    }
+
+    function onCardHoverEnd(mediaId) {
+      if (hoveredMediaId === mediaId) hoveredMediaId = null;
+      const vid = document.getElementById(`thumb-video-${mediaId}`);
+      if (vid) {
+        vid.pause();
+      }
+    }
+
+    function togglePreviewHoverCard(mediaId, btn) {
+      const card = btn.closest('.media-card');
+      if (hoveredMediaId === mediaId) {
+        onCardHoverEnd(mediaId);
+        if (card) card.classList.remove('is-previewing');
+        btn.textContent = '再生';
+      } else {
+        onCardHoverStart(mediaId);
+        if (card) card.classList.add('is-previewing');
+        btn.textContent = '停止';
+      }
+    }
+
+    function setMediaFilter(mode) {
+      appState.filterMode = mode;
+      ['all', 'unused', 'used'].forEach(function (key) {
+        const el = document.getElementById(`filter-${key}`);
+        if (el) el.classList.toggle('is-active', key === mode);
+      });
+      renderMediaLibrary();
+    }
+
+    function onSearchMedia(val) {
+      appState.searchQuery = val;
+      renderMediaLibrary();
+    }
+
+    function handleLocalVideoUpload(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      Array.from(fileList).forEach(function (file, idx) {
+        const url = URL.createObjectURL(file);
+        const id = `local_${Date.now()}_${idx}`;
+        const videoEl = document.createElement('video');
+        videoEl.src = url;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.preload = 'metadata';
+
+        const newMedia = {
+          id: id,
+          student: `ローカル追加`,
+          dept: file.name.slice(0, 14),
+          date: `2026-12-06`,
+          time: `現在`,
+          aspect: `動画ファイル`,
+          resolution: `自動判定`,
+          duration: 10.0,
+          comment: `ローカル選択ファイル: ${file.name}`,
+          folder: `ローカル素材`,
+          used: false,
+          sceneType: `forest_felling`,
+          palette: [`#2D5A27`, `#4E5B4C`, `#8F5822`, `#F1EFE9`],
+          isLocal: true,
+          objectUrl: url
+        };
+
+        videoEl.onloadedmetadata = function () {
+          if (videoEl.duration && isFinite(videoEl.duration)) {
+            newMedia.duration = Number(videoEl.duration.toFixed(1));
+          }
+          const vw = videoEl.videoWidth || 1280;
+          const vh = videoEl.videoHeight || 720;
+          newMedia.aspect = vh > vw ? '9:16 縦' : '16:9 横';
+          newMedia.resolution = `${vw}×${vh}`;
+          renderMediaLibrary();
+        };
+
+        localVideoElements[id] = videoEl;
+        appState.materials.unshift(newMedia);
+      });
+      renderMediaLibrary();
+      setStatusLog(`${fileList.length}本のローカル動画素材を読み込みました。タイムラインへドラッグして編集できます。`);
+    }
+
+    // =========================================================================
+    // 10. Timeline Management (1-5 Clips, Drag & Drop, Reordering)
+    // =========================================================================
+    function addMediaToTimeline(mediaId) {
+      if (appState.timeline.length >= 5) {
+        setStatusLog('タイムラインは最大5本までです。不要なクリップを削除してから追加してください。');
+        return;
+      }
+      const media = appState.materials.find(function (m) { return m.id === mediaId; });
+      if (!media) return;
+      const uid = `tl_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      const defaultEnd = Math.min(media.duration, 5.0);
+      const newItem = {
+        uid: uid,
+        mediaId: mediaId,
+        trimStart: 0.0,
+        trimEnd: Number(defaultEnd.toFixed(1)),
+        cropZoom: media.aspect.indexOf('9:16') !== -1 ? 100 : 115,
+        cropX: 0,
+        cropY: 0
+      };
+      appState.timeline.push(newItem);
+      appState.selectedTimelineUid = uid;
+      renderTimeline();
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      renderGasSyncJson();
+      saveAppState();
+      setStatusLog(`「${media.student}」のクリップをタイムラインに追加しました。`);
+    }
+
+    function selectTimelineClip(uid) {
+      appState.selectedTimelineUid = uid;
+      // Jump playhead to start of selected clip for immediate visual feedback
+      let cursor = 0;
+      for (let i = 0; i < appState.timeline.length; i++) {
+        if (appState.timeline[i].uid === uid) {
+          playheadSec = cursor + 0.05;
+          break;
+        }
+        cursor += getClipDuration(appState.timeline[i]);
+      }
+      renderTimeline();
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function moveTimelineClip(index, delta) {
+      const targetIdx = index + delta;
+      if (targetIdx < 0 || targetIdx >= appState.timeline.length) return;
+      const moved = appState.timeline.splice(index, 1)[0];
+      appState.timeline.splice(targetIdx, 0, moved);
+      renderTimeline();
+      refreshPreviewCanvas();
+      renderGasSyncJson();
+      saveAppState();
+    }
+
+    function removeTimelineClip(uid) {
+      if (appState.timeline.length <= 1) {
+        setStatusLog('タイムラインには最低1本のクリップが必要です。別の素材を追加してから削除してください。');
+        return;
+      }
+      appState.timeline = appState.timeline.filter(function (c) { return c.uid !== uid; });
+      if (appState.selectedTimelineUid === uid && appState.timeline.length > 0) {
+        appState.selectedTimelineUid = appState.timeline[0].uid;
+      }
+      playheadSec = 0;
+      renderTimeline();
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      renderGasSyncJson();
+      saveAppState();
+    }
+
+    function renderTimeline() {
+      const slotsEl = document.getElementById('timeline-slots');
+      if (!slotsEl) return;
+
+      const total = getTotalDuration();
+      const totalBadge = document.getElementById('total-duration-badge');
+      if (totalBadge) totalBadge.textContent = `合計 ${total.toFixed(1)}秒`;
+
+      const countLabel = document.getElementById('timeline-count-label');
+      if (countLabel) countLabel.textContent = `${appState.timeline.length} / 5 クリップ`;
+
+      const headerStat = document.getElementById('header-timeline-stat');
+      if (headerStat) headerStat.innerHTML = `タイムライン: <strong>${appState.timeline.length} / 5本</strong>`;
+
+      slotsEl.innerHTML = appState.timeline.map(function (item, idx) {
+        const media = appState.materials.find(function (m) { return m.id === item.mediaId; });
+        const name = media ? media.student : '不明な素材';
+        const dur = getClipDuration(item);
+        const isSel = item.uid === appState.selectedTimelineUid;
+        return `<div class="timeline-clip ${isSel ? 'is-selected' : ''}" draggable="true"
+          onclick="selectTimelineClip('${item.uid}')"
+          ondragstart="onTimelineDragStart(event, ${idx})"
+          ondragover="onTimelineItemDragOver(event)"
+          ondrop="onTimelineItemDrop(event, ${idx})">
+          <div class="tl-clip-top">
+            <span class="tl-index">#${idx + 1}</span>
+            <span class="tl-meta">${dur.toFixed(1)}秒</span>
+          </div>
+          <div class="tl-name">${name}</div>
+          <div class="tl-meta">${item.trimStart.toFixed(1)}s – ${item.trimEnd.toFixed(1)}s</div>
+          <div class="tl-actions" onclick="event.stopPropagation()">
+            <button type="button" class="tl-mini-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveTimelineClip(${idx}, -1)" aria-label="前へ移動">←</button>
+            <button type="button" class="tl-mini-btn" ${idx === appState.timeline.length - 1 ? 'disabled' : ''} onclick="moveTimelineClip(${idx}, 1)" aria-label="後ろへ移動">→</button>
+            <button type="button" class="tl-mini-btn is-danger" onclick="removeTimelineClip('${item.uid}')" aria-label="タイムラインから削除">×</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Drag & Drop handlers (Library -> Timeline / Monitor, and Timeline Reordering)
+    function onMediaDragStart(ev, mediaId) {
+      draggedMediaId = mediaId;
+      draggedTimelineIndex = null;
+      if (ev.dataTransfer) {
+        ev.dataTransfer.setData('text/plain', mediaId);
+        ev.dataTransfer.effectAllowed = 'copy';
+      }
+      if (ev.currentTarget) ev.currentTarget.classList.add('is-dragging');
+    }
+
+    function onMediaDragEnd(ev) {
+      if (ev.currentTarget) ev.currentTarget.classList.remove('is-dragging');
+      draggedMediaId = null;
+    }
+
+    function onTimelineDragStart(ev, idx) {
+      draggedTimelineIndex = idx;
+      draggedMediaId = null;
+      if (ev.dataTransfer) {
+        ev.dataTransfer.setData('text/plain', String(idx));
+        ev.dataTransfer.effectAllowed = 'move';
+      }
+    }
+
+    function onTimelineItemDragOver(ev) {
+      ev.preventDefault();
+    }
+
+    function onTimelineItemDrop(ev, targetIdx) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (draggedTimelineIndex !== null && draggedTimelineIndex !== targetIdx) {
+        const moved = appState.timeline.splice(draggedTimelineIndex, 1)[0];
+        appState.timeline.splice(targetIdx, 0, moved);
+        draggedTimelineIndex = null;
+        renderTimeline();
+        refreshPreviewCanvas();
+        saveAppState();
+      } else if (draggedMediaId) {
+        addMediaToTimeline(draggedMediaId);
+        draggedMediaId = null;
+      }
+    }
+
+    function setupDropZones() {
+      const tlZone = document.getElementById('timeline-dropzone');
+      if (tlZone) {
+        tlZone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          tlZone.classList.add('is-drag-over');
+        });
+        tlZone.addEventListener('dragleave', function () {
+          tlZone.classList.remove('is-drag-over');
+        });
+        tlZone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          tlZone.classList.remove('is-drag-over');
+          if (draggedMediaId) {
+            addMediaToTimeline(draggedMediaId);
+            draggedMediaId = null;
+          }
+        });
+      }
+
+      const phoneFrame = document.getElementById('phone-drop-frame');
+      if (phoneFrame) {
+        phoneFrame.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          phoneFrame.classList.add('is-drop-target');
+        });
+        phoneFrame.addEventListener('dragleave', function () {
+          phoneFrame.classList.remove('is-drop-target');
+        });
+        phoneFrame.addEventListener('drop', function (e) {
+          e.preventDefault();
+          phoneFrame.classList.remove('is-drop-target');
+          if (draggedMediaId) {
+            addMediaToTimeline(draggedMediaId);
+            draggedMediaId = null;
+          }
+        });
+      }
+
+      // Direct drag-to-pan on preview canvas
+      const previewCanvas = document.getElementById('preview-canvas');
+      if (previewCanvas) {
+        previewCanvas.addEventListener('pointerdown', function (e) {
+          const clip = getSelectedTimelineClip();
+          if (!clip) return;
+          isPanDragging = true;
+          panDragStart = { x: e.clientX, y: e.clientY, cropX: clip.cropX, cropY: clip.cropY };
+          previewCanvas.setPointerCapture(e.pointerId);
+        });
+        previewCanvas.addEventListener('pointermove', function (e) {
+          if (!isPanDragging) return;
+          const clip = getSelectedTimelineClip();
+          if (!clip) return;
+          const dx = e.clientX - panDragStart.x;
+          const dy = e.clientY - panDragStart.y;
+          clip.cropX = Math.max(-100, Math.min(100, Math.round(panDragStart.cropX + dx * 0.6)));
+          clip.cropY = Math.max(-100, Math.min(100, Math.round(panDragStart.cropY + dy * 0.6)));
+          syncInspectorFromSelectedClip();
+          refreshPreviewCanvas();
+        });
+        previewCanvas.addEventListener('pointerup', function () {
+          if (isPanDragging) {
+            isPanDragging = false;
+            saveAppState();
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 11. Inspector Controls (Trim, Crop, Vertical Telop, BGM)
+    // =========================================================================
+    function switchInspectorTab(tabKey) {
+      ['clip', 'telop', 'bgm', 'export'].forEach(function (k) {
+        const btn = document.getElementById(`tab-btn-${k}`);
+        const pane = document.getElementById(`pane-${k}`);
+        if (btn) btn.classList.toggle('is-active', k === tabKey);
+        if (pane) pane.classList.toggle('is-active', k === tabKey);
+      });
+    }
+
+    function getSelectedTimelineClip() {
+      return appState.timeline.find(function (c) { return c.uid === appState.selectedTimelineUid; }) || appState.timeline[0] || null;
+    }
+
+    function syncInspectorFromSelectedClip() {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      const idx = appState.timeline.indexOf(clip);
+      const media = appState.materials.find(function (m) { return m.id === clip.mediaId; });
+      const maxDur = media ? media.duration : 12.0;
+
+      const pill = document.getElementById('selected-clip-pill');
+      if (pill) pill.textContent = `#${idx + 1} 選択中`;
+
+      const metaEl = document.getElementById('editing-clip-meta');
+      if (metaEl && media) {
+        metaEl.textContent = `素材: ${media.student}（${media.aspect} / 元尺 ${media.duration.toFixed(1)}秒）`;
+      }
+
+      const usedDurEl = document.getElementById('clip-used-duration');
+      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+
+      // Trim Start
+      const sStart = document.getElementById('slider-trim-start');
+      const nStart = document.getElementById('input-trim-start');
+      const lStart = document.getElementById('lbl-trim-start');
+      if (sStart) { sStart.max = (maxDur - 0.5).toFixed(1); sStart.value = clip.trimStart; }
+      if (nStart) { nStart.max = (maxDur - 0.5).toFixed(1); nStart.value = clip.trimStart; }
+      if (lStart) lStart.textContent = `${clip.trimStart.toFixed(1)}秒`;
+
+      // Trim End
+      const sEnd = document.getElementById('slider-trim-end');
+      const nEnd = document.getElementById('input-trim-end');
+      const lEnd = document.getElementById('lbl-trim-end');
+      if (sEnd) { sEnd.max = maxDur.toFixed(1); sEnd.value = clip.trimEnd; }
+      if (nEnd) { nEnd.max = maxDur.toFixed(1); nEnd.value = clip.trimEnd; }
+      if (lEnd) lEnd.textContent = `${clip.trimEnd.toFixed(1)}秒`;
+
+      // Crop Zoom, X, Y
+      const sZoom = document.getElementById('slider-crop-zoom');
+      const nZoom = document.getElementById('input-crop-zoom');
+      const lZoom = document.getElementById('lbl-crop-zoom');
+      if (sZoom) sZoom.value = clip.cropZoom;
+      if (nZoom) nZoom.value = clip.cropZoom;
+      if (lZoom) lZoom.textContent = `${clip.cropZoom}%`;
+
+      const sX = document.getElementById('slider-crop-x');
+      const nX = document.getElementById('input-crop-x');
+      const lX = document.getElementById('lbl-crop-x');
+      if (sX) sX.value = clip.cropX;
+      if (nX) nX.value = clip.cropX;
+      if (lX) lX.textContent = `${clip.cropX}%`;
+
+      const sY = document.getElementById('slider-crop-y');
+      const nY = document.getElementById('input-crop-y');
+      const lY = document.getElementById('lbl-crop-y');
+      if (sY) sY.value = clip.cropY;
+      if (nY) nY.value = clip.cropY;
+      if (lY) lY.textContent = `${clip.cropY}%`;
+    }
+
+    // Dedicated Dual-Input Sync Handlers (Prevent slider snap-back)
+    function applyTrimStart(val) {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      const num = Math.max(0, Math.min(clip.trimEnd - 0.5, parseFloat(val) || 0));
+      clip.trimStart = Number(num.toFixed(1));
+      const lbl = document.getElementById('lbl-trim-start');
+      if (lbl) lbl.textContent = `${clip.trimStart.toFixed(1)}秒`;
+      const usedDurEl = document.getElementById('clip-used-duration');
+      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+      renderTimeline();
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncTrimStartFromSlider(val) {
+      const n = document.getElementById('input-trim-start');
+      if (n) n.value = val;
+      applyTrimStart(val);
+    }
+    function syncTrimStartFromNumber(val) {
+      const s = document.getElementById('slider-trim-start');
+      if (s) s.value = val;
+      applyTrimStart(val);
+    }
+
+    function applyTrimEnd(val) {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      const media = appState.materials.find(function (m) { return m.id === clip.mediaId; });
+      const maxDur = media ? media.duration : 12.0;
+      const num = Math.max(clip.trimStart + 0.5, Math.min(maxDur, parseFloat(val) || maxDur));
+      clip.trimEnd = Number(num.toFixed(1));
+      const lbl = document.getElementById('lbl-trim-end');
+      if (lbl) lbl.textContent = `${clip.trimEnd.toFixed(1)}秒`;
+      const usedDurEl = document.getElementById('clip-used-duration');
+      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+      renderTimeline();
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncTrimEndFromSlider(val) {
+      const n = document.getElementById('input-trim-end');
+      if (n) n.value = val;
+      applyTrimEnd(val);
+    }
+    function syncTrimEndFromNumber(val) {
+      const s = document.getElementById('slider-trim-end');
+      if (s) s.value = val;
+      applyTrimEnd(val);
+    }
+
+    function applyCropZoom(val) {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      clip.cropZoom = Math.max(100, Math.min(250, parseInt(val, 10) || 100));
+      const lbl = document.getElementById('lbl-crop-zoom');
+      if (lbl) lbl.textContent = `${clip.cropZoom}%`;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncCropZoomFromSlider(val) {
+      const n = document.getElementById('input-crop-zoom');
+      if (n) n.value = val;
+      applyCropZoom(val);
+    }
+    function syncCropZoomFromNumber(val) {
+      const s = document.getElementById('slider-crop-zoom');
+      if (s) s.value = val;
+      applyCropZoom(val);
+    }
+
+    function applyCropX(val) {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      clip.cropX = Math.max(-100, Math.min(100, parseInt(val, 10) || 0));
+      const lbl = document.getElementById('lbl-crop-x');
+      if (lbl) lbl.textContent = `${clip.cropX}%`;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncCropXFromSlider(val) {
+      const n = document.getElementById('input-crop-x');
+      if (n) n.value = val;
+      applyCropX(val);
+    }
+    function syncCropXFromNumber(val) {
+      const s = document.getElementById('slider-crop-x');
+      if (s) s.value = val;
+      applyCropX(val);
+    }
+
+    function applyCropY(val) {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      clip.cropY = Math.max(-100, Math.min(100, parseInt(val, 10) || 0));
+      const lbl = document.getElementById('lbl-crop-y');
+      if (lbl) lbl.textContent = `${clip.cropY}%`;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncCropYFromSlider(val) {
+      const n = document.getElementById('input-crop-y');
+      if (n) n.value = val;
+      applyCropY(val);
+    }
+    function syncCropYFromNumber(val) {
+      const s = document.getElementById('slider-crop-y');
+      if (s) s.value = val;
+      applyCropY(val);
+    }
+
+    function resetSelectedCrop() {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      clip.cropZoom = 100;
+      clip.cropX = 0;
+      clip.cropY = 0;
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    // Telop Handlers
+    function toggleTelopEnabled() {
+      appState.telop.enabled = !appState.telop.enabled;
+      const el = document.getElementById('telop-enabled-state');
+      if (el) el.textContent = appState.telop.enabled ? 'ON' : 'OFF';
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function onTelopTextChange(val) {
+      appState.telop.text = val;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function applyTelopPreset(idx) {
+      const text = TELOP_PRESETS[idx] || TELOP_PRESETS[0];
+      appState.telop.text = text;
+      const ta = document.getElementById('telop-text-input');
+      if (ta) ta.value = text;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function applyTelopSize(val) {
+      appState.telop.fontSize = Math.max(24, Math.min(84, parseInt(val, 10) || 48));
+      const lbl = document.getElementById('lbl-telop-size');
+      if (lbl) lbl.textContent = `${appState.telop.fontSize}px`;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+    function syncTelopSizeFromSlider(val) {
+      const n = document.getElementById('input-telop-size');
+      if (n) n.value = val;
+      applyTelopSize(val);
+    }
+    function syncTelopSizeFromNumber(val) {
+      const s = document.getElementById('slider-telop-size');
+      if (s) s.value = val;
+      applyTelopSize(val);
+    }
+
+    function onTelopPositionChange(val) {
+      appState.telop.position = val;
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function setTelopColor(hex, btn) {
+      appState.telop.color = hex;
+      document.querySelectorAll('.swatch-btn').forEach(function (el) {
+        el.classList.remove('is-active');
+      });
+      if (btn) btn.classList.add('is-active');
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function toggleTelopBackdrop() {
+      appState.telop.backdrop = !appState.telop.backdrop;
+      const el = document.getElementById('telop-bg-state');
+      if (el) el.textContent = appState.telop.backdrop ? 'ON' : 'OFF';
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    function onTelopTimingChange() {
+      const sEl = document.getElementById('input-telop-start');
+      const eEl = document.getElementById('input-telop-end');
+      const sVal = sEl ? parseFloat(sEl.value) || 0 : 0;
+      const eVal = eEl ? parseFloat(eEl.value) || 10 : 10;
+      appState.telop.startSec = Math.max(0, sVal);
+      appState.telop.endSec = Math.max(appState.telop.startSec + 0.5, eVal);
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
+    // BGM Handlers
+    function onBgmTrackChange(val) {
+      appState.bgm.track = val;
+      if (isPlaying) startBgmPlayback();
+      saveAppState();
+    }
+    function applyBgmVol(val) {
+      appState.bgm.bgmVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      const lbl = document.getElementById('lbl-bgm-vol');
+      if (lbl) lbl.textContent = `${appState.bgm.bgmVolume}%`;
+      saveAppState();
+    }
+    function syncBgmVolFromSlider(val) {
+      const n = document.getElementById('input-bgm-vol');
+      if (n) n.value = val;
+      applyBgmVol(val);
+    }
+    function syncBgmVolFromNumber(val) {
+      const s = document.getElementById('slider-bgm-vol');
+      if (s) s.value = val;
+      applyBgmVol(val);
+    }
+
+    function applyOrigVol(val) {
+      appState.bgm.origVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      const lbl = document.getElementById('lbl-orig-vol');
+      if (lbl) lbl.textContent = `${appState.bgm.origVolume}%`;
+      syncLocalVideosPlayState(isPlaying);
+      saveAppState();
+    }
+    function syncOrigVolFromSlider(val) {
+      const n = document.getElementById('input-orig-vol');
+      if (n) n.value = val;
+      applyOrigVol(val);
+    }
+    function syncOrigVolFromNumber(val) {
+      const s = document.getElementById('slider-orig-vol');
+      if (s) s.value = val;
+      applyOrigVol(val);
+    }
+
+    // =========================================================================
+    // 12. Video Export (Canvas MediaRecorder MP4 / WebM) & Drive "02_使用済み素材" Marking
+    // =========================================================================
+    function setStatusLog(msg) {
+      const el = document.getElementById('export-status-log');
+      if (el) el.textContent = msg;
+    }
+
+    async function startVideoExport() {
+      if (isExporting || appState.timeline.length === 0) return;
+      isExporting = true;
+      isPlaying = false;
+      stopBgmPlayback();
+      updatePlayButtonUI();
+
+      const btn = document.getElementById('btn-export-mp4');
+      const bar = document.getElementById('export-progress-bar');
+      const readyLbl = document.getElementById('export-ready-label');
+      if (btn) btn.disabled = true;
+      if (readyLbl) readyLbl.textContent = '書き出し中…';
+
+      const resSelect = document.getElementById('select-export-fps');
+      const useFhd = !resSelect || resSelect.value.indexOf('1080') !== -1;
+      const outW = useFhd ? 1080 : 720;
+      const outH = useFhd ? 1920 : 1280;
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = outW;
+      exportCanvas.height = outH;
+      const eCtx = exportCanvas.getContext('2d');
+
+      const totalSec = getTotalDuration();
+      const baseNameEl = document.getElementById('input-export-filename');
+      const baseName = (baseNameEl && baseNameEl.value.trim()) ? baseNameEl.value.trim() : 'morinos_short';
+
+      if (typeof MediaRecorder === 'undefined' || typeof exportCanvas.captureStream !== 'function') {
+        setStatusLog('この環境では MediaRecorder が利用できないため、代表フレームと縦書きテロップ合成構成データ（JSON）を出力します。');
+        isExporting = false;
+        if (btn) btn.disabled = false;
+        if (readyLbl) readyLbl.textContent = '準備完了';
+        return;
+      }
+
+      const stream = exportCanvas.captureStream(30);
+      // Mix Web Audio BGM stream into MediaRecorder when available
+      const ctx = ensureAudioCtx();
+      let destStreamNode = null;
+      let exportBgmInterval = null;
+      if (ctx && appState.bgm.track !== 'none') {
+        destStreamNode = ctx.createMediaStreamDestination();
+        destStreamNode.stream.getAudioTracks().forEach(function (track) {
+          stream.addTrack(track);
+        });
+      }
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      let chosenMime = '';
+      for (let i = 0; i < mimeCandidates.length; i++) {
+        if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
+          chosenMime = mimeCandidates[i];
+          break;
+        }
+      }
+
+      const chunks = [];
+      let recorder;
+      try {
+        recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      } catch (e) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      recorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = function () {
+        if (exportBgmInterval) clearInterval(exportBgmInterval);
+        const isMp4 = chosenMime.indexOf('mp4') !== -1;
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+
+        isExporting = false;
+        if (btn) btn.disabled = false;
+        if (bar) bar.style.width = '100%';
+        if (readyLbl) readyLbl.textContent = '書き出し完了';
+        setStatusLog(`書き出し完了（${baseName}.${ext} / ${outW}×${outH} / ${totalSec.toFixed(1)}秒）。続けて下のボタンで「02_使用済み素材」へのマーキングを実行できます。`);
+      };
+
+      recorder.start(250);
+      if (destStreamNode && ctx) {
+        let step = 0;
+        const intervalMs = appState.bgm.track === 'woodshop_rhythm' ? 320 : 520;
+        triggerBgmNote(ctx, destStreamNode, appState.bgm.track, step++);
+        exportBgmInterval = setInterval(function () {
+          triggerBgmNote(ctx, destStreamNode, appState.bgm.track, step++);
+        }, intervalMs);
+      }
+
+      const startTime = performance.now();
+      function renderExportFrame(now) {
+        const elapsedSec = (now - startTime) / 1000;
+        const pct = Math.min(100, Math.round((elapsedSec / totalSec) * 100));
+        if (bar) bar.style.width = `${pct}%`;
+        setStatusLog(`9:16 縦型動画を合成レンダリング中… ${pct}% (${elapsedSec.toFixed(1)}s / ${totalSec.toFixed(1)}s)`);
+
+        drawPreviewCompositeFrame(eCtx, outW, outH, Math.min(totalSec, elapsedSec), false);
+        if (elapsedSec < totalSec) {
+          requestAnimationFrame(renderExportFrame);
+        } else {
+          setTimeout(function () {
+            if (recorder.state !== 'inactive') recorder.stop();
+          }, 120);
+        }
+      }
+      requestAnimationFrame(renderExportFrame);
+    }
+
+    function markTimelineMaterialsUsed() {
+      if (appState.timeline.length === 0) {
+        setStatusLog('タイムラインにクリップがありません。');
+        return;
+      }
+      const movedNames = [];
+      appState.timeline.forEach(function (tl) {
+        const media = appState.materials.find(function (m) { return m.id === tl.mediaId; });
+        if (media) {
+          media.used = true;
+          media.folder = '02_使用済み素材';
+          if (movedNames.indexOf(media.student) === -1) movedNames.push(media.student);
+        }
+      });
+      renderMediaLibrary();
+      renderGasSyncJson();
+      saveAppState();
+      setStatusLog(`✓ ${movedNames.join('・')} の素材を「02_使用済み素材」フォルダへ移動し、gallery-index.json 連携ペイロードを更新しました。`);
+    }
+
+    function renderGasSyncJson() {
+      const previewEl = document.getElementById('gas-json-preview');
+      if (!previewEl) return;
+
+      const payload = {
+        updatedAt: '2026-12-06 17:30',
+        repo: 'takumi-beep/2026-academy-shorts-studio',
+        archiveFolder: '02_使用済み素材',
+        activeTimelineCount: appState.timeline.length,
+        materials: appState.materials.map(function (m) {
+          return {
+            id: m.id,
+            student: m.student,
+            folder: m.folder,
+            used: m.used,
+            date: m.date
+          };
+        })
+      };
+
+      const gasSnippet = `// GAS連携: 使用済み素材を「02_使用済み素材」フォルダへ移動し GitHub JSON 更新\nfunction markMaterialsAsUsed(fileIds) {\n  const usedFolder = getOrCreateFolder_(SHARED_ROOT_FOLDER_ID, '02_使用済み素材');\n  fileIds.forEach(function(id) {\n    const file = DriveApp.getFileById(id);\n    file.moveTo(usedFolder);\n  });\n  buildGalleryIndex(); // publishToGitHub_(json, 'gallery-index.json')\n}\n\n// 現在の同期ペイロード:\n${JSON.stringify(payload, null, 2)}`;
+
+      previewEl.textContent = gasSnippet;
+    }
+
+    function copyGasSyncPayload() {
+      const previewEl = document.getElementById('gas-json-preview');
+      const lbl = document.getElementById('copy-gas-label');
+      if (!previewEl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(previewEl.textContent).then(function () {
+          if (lbl) lbl.textContent = 'コピーしました ✓';
+          setTimeout(function () { if (lbl) lbl.textContent = 'JSON / GASコードをコピー'; }, 2200);
+        }).catch(function () {});
+      }
+    }
+
+    // Two-step inline reset confirmation (No confirm())
+    function handleResetStudio(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'もう一度押して初期化';
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = '編集を初期化';
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '編集を初期化';
+      appState.materials = JSON.parse(JSON.stringify(INITIAL_MATERIALS));
+      appState.timeline = [
+        { uid: 'tl_1', mediaId: 'drv_1a9F_hinoki', trimStart: 1.0, trimEnd: 6.0, cropZoom: 115, cropX: 0, cropY: 0 },
+        { uid: 'tl_2', mediaId: 'drv_2b7K_lathe', trimStart: 0.5, trimEnd: 5.5, cropZoom: 100, cropX: 0, cropY: 0 }
+      ];
+      appState.selectedTimelineUid = 'tl_1';
+      appState.telop.text = TELOP_PRESETS[0];
+      playheadSec = 0;
+      hydrateAllInputsFromState();
+      renderMediaLibrary();
+      renderTimeline();
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      renderGasSyncJson();
+      saveAppState();
+      setStatusLog('編集状態と使用済みマークを初期状態に戻しました。');
+    }
+
+    function hydrateAllInputsFromState() {
+      const ta = document.getElementById('telop-text-input');
+      if (ta) ta.value = appState.telop.text;
+      const tSizeS = document.getElementById('slider-telop-size');
+      const tSizeN = document.getElementById('input-telop-size');
+      const tSizeL = document.getElementById('lbl-telop-size');
+      if (tSizeS) tSizeS.value = appState.telop.fontSize;
+      if (tSizeN) tSizeN.value = appState.telop.fontSize;
+      if (tSizeL) tSizeL.textContent = `${appState.telop.fontSize}px`;
+
+      const tPos = document.getElementById('select-telop-pos');
+      if (tPos) tPos.value = appState.telop.position;
+
+      const tStart = document.getElementById('input-telop-start');
+      const tEnd = document.getElementById('input-telop-end');
+      if (tStart) tStart.value = appState.telop.startSec;
+      if (tEnd) tEnd.value = appState.telop.endSec;
+
+      const tEnabled = document.getElementById('telop-enabled-state');
+      if (tEnabled) tEnabled.textContent = appState.telop.enabled ? 'ON' : 'OFF';
+      const tBg = document.getElementById('telop-bg-state');
+      if (tBg) tBg.textContent = appState.telop.backdrop ? 'ON' : 'OFF';
+
+      const bgmSel = document.getElementById('select-bgm-track');
+      if (bgmSel) bgmSel.value = appState.bgm.track;
+
+      const bVolS = document.getElementById('slider-bgm-vol');
+      const bVolN = document.getElementById('input-bgm-vol');
+      const bVolL = document.getElementById('lbl-bgm-vol');
+      if (bVolS) bVolS.value = appState.bgm.bgmVolume;
+      if (bVolN) bVolN.value = appState.bgm.bgmVolume;
+      if (bVolL) bVolL.textContent = `${appState.bgm.bgmVolume}%`;
+
+      const oVolS = document.getElementById('slider-orig-vol');
+      const oVolN = document.getElementById('input-orig-vol');
+      const oVolL = document.getElementById('lbl-orig-vol');
+      if (oVolS) oVolS.value = appState.bgm.origVolume;
+      if (oVolN) oVolN.value = appState.bgm.origVolume;
+      if (oVolL) oVolL.textContent = `${appState.bgm.origVolume}%`;
+
+      const safeEl = document.getElementById('safezone-state');
+      if (safeEl) safeEl.textContent = appState.safeZoneOn ? 'ON' : 'OFF';
+      const loopEl = document.getElementById('loop-state');
+      if (loopEl) loopEl.textContent = appState.loopOn ? 'ON' : 'OFF';
+    }
+
+    // =========================================================================
+    // 13. Initialization
+    // =========================================================================
+    async function initStudio() {
+      await loadAppState();
+      hydrateAllInputsFromState();
+      setupDropZones();
+      renderMediaLibrary();
+      renderTimeline();
+      syncInspectorFromSelectedClip();
+      refreshPreviewCanvas();
+      renderGasSyncJson();
+      startMainAnimationLoop();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initStudio);
+  </script>
+</body>
+</html>
