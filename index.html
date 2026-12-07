@@ -3203,7 +3203,87 @@
     // =========================================================================
     // 13. Initialization
     // =========================================================================
+    
+    async function loadPRIndexFromGitHub() {
+      try {
+        const res = await fetch('./pr-video-index.json?t=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !Array.isArray(data.materials) || data.materials.length === 0) return;
+
+        const driveMaterials = [];
+        data.materials.forEach(function (item) {
+          const streamUrl = 'https://lh3.googleusercontent.com/d/' + item.id;
+          const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + item.id;
+
+          const videoEl = document.createElement('video');
+          videoEl.crossOrigin = 'anonymous';
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          videoEl.preload = 'metadata';
+          videoEl.src = streamUrl;
+
+          localVideoElements[item.id] = videoEl;
+
+          const matObj = {
+            id: item.id,
+            student: item.name,
+            dept: item.folder || 'Drive投稿素材',
+            date: item.createdTime ? item.createdTime.split(' ')[0] : '2026-12-04',
+            time: item.createdTime ? (item.createdTime.split(' ')[1] || '00:00') : '00:00',
+            aspect: '16:9 横',
+            resolution: '1920×1080',
+            duration: 10.0,
+            comment: ,
+            folder: item.folder || (item.isUsed ? '02_使用済み素材' : '01_未編集素材'),
+            used: Boolean(item.isUsed),
+            sceneType: 'custom_video',
+            palette: ['#2D5A27', '#4E5B4C', '#8F5822', '#F1EFE9'],
+            isLocal: true,
+            objectUrl: streamUrl,
+            driveId: item.id
+          };
+
+          videoEl.onloadedmetadata = function () {
+            matObj.duration = Math.round((videoEl.duration || 10.0) * 10) / 10;
+            matObj.resolution = ;
+            matObj.aspect = (videoEl.videoWidth > videoEl.videoHeight) ? '16:9 横' : '9:16 縦';
+            renderMediaLibrary();
+            renderTimeline();
+            refreshPreviewCanvas();
+          };
+
+          videoEl.onerror = function () {
+            if (videoEl.src !== downloadUrl) {
+              videoEl.src = downloadUrl;
+            }
+          };
+
+          driveMaterials.push(matObj);
+        });
+
+        if (driveMaterials.length > 0) {
+          const existingDriveIds = new Set(driveMaterials.map(m => m.id));
+          const nonDriveMaterials = appState.materials.filter(m => !existingDriveIds.has(m.id) && !m.id.startsWith('drv_'));
+          appState.materials = driveMaterials.concat(nonDriveMaterials);
+
+          const validMediaIds = new Set(appState.materials.map(m => m.id));
+          const firstValidId = driveMaterials[0].id;
+          if (appState.timeline.length > 0) {
+            appState.timeline.forEach(function (tl) {
+              if (!validMediaIds.has(tl.mediaId)) {
+                tl.mediaId = firstValidId;
+              }
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('pr-video-index.json fetch error:', err);
+      }
+    }
+
     async function initStudio() {
+      await loadPRIndexFromGitHub();
       await loadAppState();
       hydrateAllInputsFromState();
       setupDropZones();
