@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="10秒">
+<title>10秒</title>
+<style>
+:root{--bg:#F4F2EC;--ink:#2B2825;--btn:#4F463C;--btnink:#FFF}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#24211E;--ink:#EEEAE2;--btn:#D8CFC0;--btnink:#24211E}}
+body{margin:0;padding:48px 24px;background:var(--bg);color:var(--ink);font:16px/1.8 "Noto Sans JP",sans-serif;text-align:center}
+h1{font-size:22px}
+a{display:block;margin:32px auto;max-width:320px;padding:20px;border-radius:12px;background:var(--btn);color:var(--btnink);text-decoration:none;font-size:20px;font-weight:700}
+div{max-width:340px;margin:auto;text-align:left;font-size:14px}
+</style>
+</head>
+<body>
+<h1>アカデミーの10秒、<br>拾っています。</h1>
+<a id="go" href="https://forms.office.com/Pages/ResponsePage.aspx?id=fVb7QjC6pUGSYwWbcgwKYTMoq7jDngdAtrc6eSNeOJ9UNDdNM0czTzNGMkoxN1IyMzZTRFpFWUJCWSQlQCN0PWcu">動画・写真を送る</a>
+<div id="help">
+<p>このページをホーム画面に置くと、次からすぐ送れます。</p>
+<p>iPhone：Safariの共有ボタン（「…」の中の場合も）から「ホーム画面に追加」</p>
+<p>Android：Chromeの右上「︙」から「ホーム画面に追加」</p>
+</div>
+<script>
+// ホーム画面のアイコンから開いた時は、そのままフォームへ進む
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  document.getElementById('help').hidden = true;
+  location.href = document.getElementById('go').href;
+}
+</script>
+</body>
+</html>
