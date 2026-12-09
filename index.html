@@ -1178,14 +1178,6 @@
       <!-- PANE 2: Vertical Japanese Telop (HTML5 Canvas) -->
       <div class="inspector-pane" id="pane-telop">
         <div class="subcard">
-          <label class="field-label" for="end-text">最後の案内テロップ（空欄なら出ません）</label>
-          <textarea id="end-text" class="textarea-input" oninput="appState.endTelop.text = this.value; refreshPreviewCanvas()">くわしくは
-プロフィールのリンクから</textarea>
-          <label class="field-label" for="end-sec">最後の何秒間に出すか</label>
-          <input type="number" id="end-sec" class="num-input" min="1" max="10" step="0.5" value="3" oninput="appState.endTelop.seconds = Number(this.value) || 3; refreshPreviewCanvas()">
-          <span class="brand-subtitle">文字の大きさ、位置、色は下の冒頭テロップと共通です。</span>
-        </div>
-        <div class="subcard">
           <h3 class="subcard-title">
             <span>縦書き日本語テロップ（Canvas合成）</span>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-telop-toggle" onclick="toggleTelopEnabled()">
@@ -1263,6 +1255,14 @@
           <p class="brand-subtitle" style="margin: 0; font-size: 0.75rem;">
             ※「ー」「〜」「、」「。」「「」」等の縦書き回転・右上寄せ組版を自動適用してレンダリングします。
           </p>
+        </div>
+        <div class="subcard">
+          <label class="field-label" for="end-text">最後の案内テロップ（空欄なら出ません）</label>
+          <textarea id="end-text" class="textarea-input" oninput="appState.endTelop.text = this.value; refreshPreviewCanvas()">くわしくは
+プロフィールのリンクから</textarea>
+          <label class="field-label" for="end-sec">最後の何秒間に出すか</label>
+          <input type="number" id="end-sec" class="num-input" min="1" max="10" step="0.5" value="3" oninput="appState.endTelop.seconds = Number(this.value) || 3; refreshPreviewCanvas()">
+          <span class="brand-subtitle">文字の大きさ、位置、色は上の縦書きテロップと共通です。</span>
         </div>
       </div>
 
@@ -1703,10 +1703,9 @@
             ctx.fillText(ch, 0, 0);
             ctx.restore();
           } else if (KINSOKU_SMALL.has(ch)) {
-            const offset = fontSize * 0.24;
             if (ch === '、' || ch === '。' || ch === '，' || ch === '．') {
-              charX += offset;
-              charY -= offset;
+              charX += fontSize * 0.58;
+              charY -= fontSize * 0.54;
             } else {
               charX += fontSize * 0.08;
               charY -= fontSize * 0.06;
@@ -3049,6 +3048,7 @@
       }
       btn.dataset.armed = 'false';
       btn.textContent = '編集を初期化';
+      localStorage.removeItem(DRAFT_KEY);
       appState.timeline = [];
       appState.selectedTimelineUid = 'tl_1';
       appState.telop.text = TELOP_PRESETS[0];
@@ -3207,6 +3207,7 @@
           } else m.aspect = 'プレビュー不可';
           renderMediaLibrary();
         }
+        restoreDraft();
         status.textContent = list.length + '件を読み込みました。';
       } catch (e) {
         status.textContent = '読み込めませんでした: ' + e.message;
@@ -3244,6 +3245,35 @@
       localVideoElements[m.id] = v;
     }
 
+    const DRAFT_KEY = 'pr-studio-draft';
+    function saveDraft() {
+      if (folderBusy || isExporting || !appState.timeline.length) return;
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ timeline: appState.timeline, telop: appState.telop, endTelop: appState.endTelop, bgm: appState.bgm }));
+      } catch (e) {}
+    }
+    function restoreDraft() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        if (!d || appState.timeline.length) return;
+        appState.timeline = d.timeline.filter(function (t) {
+          const m = appState.materials.find(function (x) { return x.id === t.mediaId; });
+          if (m) ensureVideo(m);
+          return Boolean(m);
+        });
+        Object.assign(appState.telop, d.telop);
+        Object.assign(appState.endTelop, d.endTelop);
+        Object.assign(appState.bgm, d.bgm);
+        if (appState.timeline.length) appState.selectedTimelineUid = appState.timeline[0].uid;
+        hydrateAllInputsFromState();
+        document.getElementById('end-text').value = appState.endTelop.text;
+        document.getElementById('end-sec').value = appState.endTelop.seconds;
+        renderTimeline(); syncInspectorFromSelectedClip(); refreshPreviewCanvas();
+      } catch (e) {}
+    }
+    setInterval(saveDraft, 2000);
+    window.addEventListener('beforeunload', saveDraft);
+
     async function initStudio() {
       await loadAppState();
       hydrateAllInputsFromState();
@@ -3254,6 +3284,10 @@
       refreshPreviewCanvas();
       renderGasSyncJson();
       startMainAnimationLoop();
+      // Chromeで「毎回許可」を選んでいれば、開くだけで一覧を出す
+      folderDb('dir').then(async function (dir) {
+        if (dir && await dir.queryPermission({ mode: 'read' }) === 'granted') showFolder(dir);
+      });
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
