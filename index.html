@@ -934,7 +934,6 @@
         scroll-behavior: auto !important;
       }
     }
-      [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -946,12 +945,12 @@
           GIFU ACADEMY OF FOREST SCIENCE AND CULTURE — 広報用SNSショート動画編集スタジオ
         </span>
         <h1 class="brand-title">森林文化アカデミー ショート動画エディタ</h1>
-        <p class="brand-subtitle">提出動画を9:16に編集します</p>
+        <p class="brand-subtitle">Microsoft Forms 提出動画 → Google Drive / GAS（gallery-index.json）→ GitHub Pages ブラウザ完結型 9:16 編集ツール</p>
       </div>
       <div class="header-meta">
         <span class="spec-pill">出力規格: <strong>9:16 / 1080×1920</strong></span>
         <span class="spec-pill" id="header-stock-stat">素材: <strong>6本</strong></span>
-        <span class="spec-pill" id="header-timeline-stat">タイムライン: <strong>2 / 10本</strong></span>
+        <span class="spec-pill" id="header-timeline-stat">タイムライン: <strong>2 / 5本</strong></span>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-studio" onclick="handleResetStudio(this)">
           <i data-lucide="rotate-ccw" size="15" aria-hidden="true"></i>
           編集を初期化
@@ -966,18 +965,15 @@
       <div class="panel-header">
         <h2 class="panel-title" id="lib-heading">
           <i data-lucide="folder-open" size="18" aria-hidden="true"></i>
-          提出素材
+          Google Drive 動画素材
         </h2>
         <span class="panel-badge" id="lib-count-badge">6件表示</span>
       </div>
 
       <div class="filter-toolbar">
-        <div><button type="button" class="btn btn-primary btn-sm" onclick="pickFolder()">フォルダを選ぶ</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="reopenFolder()">前回のフォルダを開く</button>
-        <div class="brand-subtitle" id="folder-status">OneDriveの提出フォルダを選んでください。</div></div>
         <div class="field-group">
           <label class="field-label" for="search-media">素材・学生名・コメントで絞り込み</label>
-          <input type="text" id="search-media" class="text-input" placeholder="ファイル名で検索" oninput="onSearchMedia(this.value)">
+          <input type="text" id="search-media" class="text-input" placeholder="例: 佐藤、ヒノキ、morinos..." oninput="onSearchMedia(this.value)">
         </div>
         <div class="filter-row">
           <div class="filter-chips" role="group" aria-label="使用状況フィルター">
@@ -985,7 +981,11 @@
             <button type="button" class="chip-btn" id="filter-unused" onclick="setMediaFilter('unused')">未使用のみ</button>
             <button type="button" class="chip-btn" id="filter-used" onclick="setMediaFilter('used')">✓ 使用済み</button>
           </div>
-          
+          <label class="upload-label" for="local-video-input">
+            <i data-lucide="upload" size="14" aria-hidden="true"></i>
+            ローカル動画追加
+          </label>
+          <input type="file" id="local-video-input" class="visually-hidden" accept="video/*" multiple onchange="handleLocalVideoUpload(this.files)">
         </div>
       </div>
 
@@ -1048,14 +1048,14 @@
       <div class="timeline-section">
         <div class="timeline-header">
           <h3 class="subcard-title" style="margin: 0;">
-            タイムライン（1〜10本連結・ドラッグで順序変更）
+            タイムライン（1〜5本連結・ドラッグで順序変更）
           </h3>
-          <span class="field-value" id="timeline-count-label">2 / 10 クリップ</span>
+          <span class="field-value" id="timeline-count-label">2 / 5 クリップ</span>
         </div>
         <div class="timeline-dropzone" id="timeline-dropzone">
           <div class="timeline-slots" id="timeline-slots"></div>
           <div class="drop-hint-banner" id="timeline-empty-hint">
-            左の素材一覧から動画をドラッグ＆ドロップ（または「+ タイムラインへ」）で最大10本まで連結できます。
+            左の素材一覧から動画をドラッグ＆ドロップ（または「+ タイムラインへ」）で最大5本まで連結できます。
           </div>
         </div>
       </div>
@@ -1080,30 +1080,6 @@
 
       <!-- PANE 1: Clip Trim & 9:16 Crop -->
       <div class="inspector-pane is-active" id="pane-clip">
-        <div class="subcard">
-          <div class="field-group" id="motion-group">
-            <label class="field-label" for="clip-motion">写真の動き</label>
-            <select id="clip-motion" class="select-input" onchange="setClipValue('motion', this.value)">
-              <option value="zoomout">ズームアウト</option>
-              <option value="r2l">右から左へ</option>
-              <option value="l2r">左から右へ</option>
-              <option value="t2b">上から下へ</option>
-              <option value="b2t">下から上へ</option>
-            </select>
-          </div>
-          <div class="field-group" id="speed-group">
-            <label class="field-label" for="clip-speed">動く速さ</label>
-            <select id="clip-speed" class="select-input" onchange="setClipValue('speed', Number(this.value))">
-              <option value="0.025">ゆっくり</option>
-              <option value="0.05">ふつう</option>
-              <option value="0.09">はやい</option>
-            </select>
-          </div>
-          <div class="field-group" id="volume-group">
-            <label class="field-label" for="clip-volume">この動画の音量 <span class="field-value" id="lbl-clip-volume">100%</span></label>
-            <input type="range" id="clip-volume" min="0" max="100" value="100" oninput="setClipValue('volume', Number(this.value))">
-          </div>
-        </div>
         <div class="subcard" id="clip-trim-card">
           <h3 class="subcard-title">
             <span>選択クリップのカット（開始秒・終了秒）</span>
@@ -1256,14 +1232,6 @@
             ※「ー」「〜」「、」「。」「「」」等の縦書き回転・右上寄せ組版を自動適用してレンダリングします。
           </p>
         </div>
-        <div class="subcard">
-          <label class="field-label" for="end-text">最後の案内テロップ（空欄なら出ません）</label>
-          <textarea id="end-text" class="textarea-input" oninput="appState.endTelop.text = this.value; refreshPreviewCanvas()">くわしくは
-プロフィールのリンクから</textarea>
-          <label class="field-label" for="end-sec">最後の何秒間に出すか</label>
-          <input type="number" id="end-sec" class="num-input" min="1" max="10" step="0.5" value="3" oninput="appState.endTelop.seconds = Number(this.value) || 3; refreshPreviewCanvas()">
-          <span class="brand-subtitle">文字の大きさ、位置、色は上の縦書きテロップと共通です。</span>
-        </div>
       </div>
 
       <!-- PANE 3: BGM Selection & Audio Mixer -->
@@ -1342,28 +1310,170 @@
 
         <button type="button" class="btn btn-primary" id="btn-export-mp4" onclick="startVideoExport()">
           <i data-lucide="film" size="16" aria-hidden="true"></i>
-          9:16 ショート動画を書き出し（MP4）
+          9:16 ショート動画を書き出し（MP4 / WebM）
         </button>
 
-        <button type="button" class="btn btn-secondary" id="btn-mark-drive-used" hidden onclick="markTimelineMaterialsUsed()">
+        <button type="button" class="btn btn-secondary" id="btn-mark-drive-used" onclick="markTimelineMaterialsUsed()">
           <i data-lucide="folder-check" size="16" aria-hidden="true"></i>
           使用素材を「02_使用済み素材」へ移動・マーキング
         </button>
 
         <div class="status-log" id="export-status-log" aria-live="polite">
-          タイムラインの内容をMP4で保存します。
+          タイムライン内のクリップを合成してダウンロード保存できます。書き出し後、下のボタンでGoogle Drive「02_使用済み素材」へ移動記録します。
         </div>
       </div>
     </section>
   </main>
 
   <!-- BOTTOM BAND: Croquis Gallery Architecture & GAS Sync Preview -->
+  <section class="gas-band" aria-labelledby="gas-heading">
+    <div class="gas-inner">
+      <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <div>
+          <span class="brand-kicker">SYSTEM ARCHITECTURE — 2026 CROQUIS GALLERY 基盤踏襲</span>
+          <h2 class="panel-title" id="gas-heading" style="margin-top: 4px;">
+            Google Drive / GAS → GitHub Pages 自動連携パイプライン
+          </h2>
+          <p class="brand-subtitle" style="margin-top: 4px;">
+            複数Googleアカウント同時ログイン環境でも認証エラーを起こさない GitHub Pages 静的配信設計。Drive API の CORS 制限には OAuth バイナリ取得またはローカル連携で対応し、HTML5 Canvas で生成した縦書き透過PNGを動画へ合成します。
+          </p>
+        </div>
+
+        <div class="pipeline-steps">
+          <div class="pipeline-step">
+            <span class="step-num">01 / 素材収集</span>
+            <strong>Microsoft Forms → Drive</strong>
+            <span class="brand-subtitle">Power Automate が学生提出動画とコメントを教員 Drive フォルダへ自動格納</span>
+          </div>
+          <div class="pipeline-step">
+            <span class="step-num">02 / インデックス配信</span>
+            <strong>GAS → gallery-index.json</strong>
+            <span class="brand-subtitle">Drive.Files.list で走査し GitHub REST API で JSON を自動コミット</span>
+          </div>
+          <div class="pipeline-step">
+            <span class="step-num">03 / 使用済みアーカイブ</span>
+            <strong>02_使用済み素材 フォルダ移動</strong>
+            <span class="brand-subtitle">書き出し確定クリップを移動し、フロントエンドに「✓ 使用済み」を表示</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 0.875rem;">GAS連携・gallery-index.json リアルタイム同期状態</strong>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="copyGasSyncPayload()">
+            <i data-lucide="copy" size="14" aria-hidden="true"></i>
+            <span id="copy-gas-label">JSON / GASコードをコピー</span>
+          </button>
+        </div>
+        <pre class="code-box" id="gas-json-preview"></pre>
+      </div>
+    </div>
+  </section>
+
   <api-shim></api-shim>
   <script>
     // =========================================================================
     // 1. Source-Grounded Forestry Academy Material Data (Croquis Gallery schema)
     // =========================================================================
-    const INITIAL_MATERIALS = [];
+    const INITIAL_MATERIALS = [
+      {
+        id: 'drv_1a9F_hinoki',
+        student: `佐藤 健太`,
+        dept: `林業専攻`,
+        date: `2026-11-18`,
+        time: `10:24`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 12.0,
+        comment: `ヒノキの間伐作業。伐倒の瞬間と木漏れ日の抜け感を撮影しました`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `forest_felling`,
+        palette: [`#1F3B1D`, `#366948`, `#C89B54`, `#E8DFC8`],
+        isLocal: false
+      },
+      {
+        id: 'drv_2b7K_lathe',
+        student: `田中 美咲`,
+        dept: `木工専攻`,
+        date: `2026-11-20`,
+        time: `14:15`,
+        aspect: `9:16 縦`,
+        resolution: `1080×1920`,
+        duration: 10.0,
+        comment: `木工ろくろでの器づくり。ヒノキの削り屑が舞う手元のアップ`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `wood_lathe`,
+        palette: [`#3A2618`, `#7A4E2D`, `#D9B382`, `#F6E9D2`],
+        isLocal: false
+      },
+      {
+        id: 'drv_3c4M_morinos',
+        student: `鈴木 大輝`,
+        dept: `環境教育`,
+        date: `2026-11-24`,
+        time: `11:05`,
+        aspect: `4:3`,
+        resolution: `1440×1080`,
+        duration: 14.0,
+        comment: `morinos 子ども木育イベント。森の枝を使ったネイチャークラフト風景`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `morinos_kids`,
+        palette: [`#2D5A27`, `#8F5822`, `#D6A665`, `#F1EFE9`],
+        isLocal: false
+      },
+      {
+        id: 'drv_4d8P_joinery',
+        student: `高橋 結衣`,
+        dept: `森林建築`,
+        date: `2026-11-28`,
+        time: `09:40`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 11.0,
+        comment: `自力建設プロジェクトの木組み建て方。伝統構法の継手チェック`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `timber_joinery`,
+        palette: [`#2B241E`, `#6B4C35`, `#B68B5A`, `#EDE5D5`],
+        isLocal: false
+      },
+      {
+        id: 'drv_5e2R_shiitake',
+        student: `伊藤 蓮`,
+        dept: `林産利用`,
+        date: `2026-12-01`,
+        time: `15:30`,
+        aspect: `16:9 横`,
+        resolution: `1920×1080`,
+        duration: 9.0,
+        comment: `原木シイタケの駒打ち体験。木槌のリズムが気持ちいいカットです`,
+        folder: `01_未編集素材`,
+        used: false,
+        sceneType: `shiitake_log`,
+        palette: [`#242B22`, `#4D5E43`, `#9C7A54`, `#DFECDD`],
+        isLocal: false
+      },
+      {
+        id: 'drv_6f1W_sunset',
+        student: `渡辺 遥`,
+        dept: `広報インターン`,
+        date: `2026-12-03`,
+        time: `16:45`,
+        aspect: `9:16 縦`,
+        resolution: `1080×1920`,
+        duration: 13.0,
+        comment: `美濃の夕暮れとアカデミーの全景。前回の広報Reelで使用済み`,
+        folder: `02_使用済み素材`,
+        used: true,
+        sceneType: `mino_sunset`,
+        palette: [`#202B27`, `#4A6157`, `#C27D46`, `#F2DFC2`],
+        isLocal: false
+      }
+    ];
 
     const TELOP_PRESETS = [
       `「木と生きる、\n技を磨く。」\n美濃の森で学ぶ二年間。`,
@@ -1376,7 +1486,26 @@
     // =========================================================================
     let appState = {
       materials: JSON.parse(JSON.stringify(INITIAL_MATERIALS)),
-      timeline: [],
+      timeline: [
+        {
+          uid: 'tl_1',
+          mediaId: 'drv_1a9F_hinoki',
+          trimStart: 1.0,
+          trimEnd: 6.0,
+          cropZoom: 115,
+          cropX: 0,
+          cropY: 0
+        },
+        {
+          uid: 'tl_2',
+          mediaId: 'drv_2b7K_lathe',
+          trimStart: 0.5,
+          trimEnd: 5.5,
+          cropZoom: 100,
+          cropX: 0,
+          cropY: 0
+        }
+      ],
       selectedTimelineUid: 'tl_1',
       filterMode: 'all',
       searchQuery: '',
@@ -1392,7 +1521,6 @@
         startSec: 0.0,
         endSec: 10.0
       },
-      endTelop: { text: 'くわしくは\nプロフィールのリンクから', seconds: 3 },
       bgm: {
         track: 'morning_forest',
         bgmVolume: 55,
@@ -1703,9 +1831,10 @@
             ctx.fillText(ch, 0, 0);
             ctx.restore();
           } else if (KINSOKU_SMALL.has(ch)) {
+            const offset = fontSize * 0.24;
             if (ch === '、' || ch === '。' || ch === '，' || ch === '．') {
-              charX += fontSize * 0.58;
-              charY -= fontSize * 0.54;
+              charX += offset;
+              charY -= offset;
             } else {
               charX += fontSize * 0.08;
               charY -= fontSize * 0.06;
@@ -1807,22 +1936,13 @@
       // Render source clip onto an offscreen canvas (or video element) and crop 9:16
       const localVid = media.isLocal ? localVideoElements[media.id] : null;
       let srcW, srcH, srcDrawable;
-      const photo = localImageElements[media.id];
-      if (photo && photo.complete && photo.naturalWidth) {
-        srcW = photo.naturalWidth;
-        srcH = photo.naturalHeight;
-        srcDrawable = photo;
-      } else if (localVid && localVid.readyState >= 2) {
+      if (localVid && localVid.readyState >= 2) {
         srcW = localVid.videoWidth || 1280;
         srcH = localVid.videoHeight || 720;
         if (Math.abs(localVid.currentTime - resolved.localMediaTime) > 0.25 && !isPlaying) {
           try { localVid.currentTime = resolved.localMediaTime; } catch (e) {}
         }
         srcDrawable = localVid;
-      } else if (media.isLocal) {
-        targetCtx.fillStyle = '#F1EFE9';
-        targetCtx.fillText('読み込み中…', w / 2 - 30, h / 2);
-        return;
       } else {
         const dims = getSourceDimensions(media.aspect);
         srcW = dims.w;
@@ -1842,38 +1962,20 @@
 
       // Compute cover-fit scale + zoom + pan offsets
       const baseCoverScale = Math.max(w / srcW, h / srcH);
-      // 写真は表示時間をかけて115%から指定倍率まで引いていく
-      const progress = Math.max(0, Math.min(1, (resolved.localMediaTime - tl.trimStart) / getClipDuration(tl)));
-      const move = media.isImage ? (tl.motion || 'zoomout') : '';
-      const speed = tl.speed || 0.025; // 1秒あたりに動く割合
-      const motion = move === 'zoomout' ? 1 + Math.min(0.4, speed * getClipDuration(tl)) * (1 - progress) : (move ? 1.15 : 1);
-      const finalScale = baseCoverScale * zoomScale * motion;
+      const finalScale = baseCoverScale * zoomScale;
       const drawnW = srcW * finalScale;
       const drawnH = srcH * finalScale;
       const excessX = Math.max(0, drawnW - w);
       const excessY = Math.max(0, drawnH - h);
-      let dx = (w - drawnW) * 0.5 + (tl.cropX / 100) * (excessX * 0.5);
-      let dy = (h - drawnH) * 0.5 + (tl.cropY / 100) * (excessY * 0.5);
-      // 指定した中心の前後を、速さ×秒数ぶんだけ動く（向きは視点が進む方向）
-      function slide(center, excess, size, sign) {
-        const travel = Math.min(excess, size * speed * getClipDuration(tl));
-        const c = Math.max(travel / 2 - excess, Math.min(-travel / 2, center));
-        return c + sign * travel * (progress - 0.5);
-      }
-      if (move === 'r2l') dx = slide(dx, excessX, w, 1);
-      if (move === 'l2r') dx = slide(dx, excessX, w, -1);
-      if (move === 't2b') dy = slide(dy, excessY, h, -1);
-      if (move === 'b2t') dy = slide(dy, excessY, h, 1);
+      const dx = (w - drawnW) * 0.5 + (tl.cropX / 100) * (excessX * 0.5);
+      const dy = (h - drawnH) * 0.5 + (tl.cropY / 100) * (excessY * 0.5);
 
       targetCtx.save();
       targetCtx.drawImage(srcDrawable, dx, dy, drawnW, drawnH);
       targetCtx.restore();
 
       // Render Vertical Japanese Telop if within timing window
-      const end = appState.endTelop;
-      if (end.text.trim() && globalSec >= getTotalDuration() - end.seconds) {
-        renderVerticalTelopOnCanvas(targetCtx, w, h, Object.assign({}, appState.telop, { enabled: true, text: end.text }), w / 1080);
-      } else if (appState.telop.enabled && globalSec >= appState.telop.startSec && globalSec <= appState.telop.endSec) {
+      if (appState.telop.enabled && globalSec >= appState.telop.startSec && globalSec <= appState.telop.endSec) {
         renderVerticalTelopOnCanvas(targetCtx, w, h, appState.telop, w / 1080);
       }
 
@@ -1892,7 +1994,6 @@
         targetCtx.fillRect(w * 0.05, h * 0.80, w * 0.78, h * 0.14);
         targetCtx.fillStyle = 'rgba(255, 255, 255, 0.75)';
         targetCtx.font = `600 ${Math.round(w * 0.024)}px 'Noto Sans JP', sans-serif`;
-        targetCtx.textAlign = 'left';
         targetCtx.fillText('SNS UI表示エリア（文字配置注意）', w * 0.08, h * 0.88);
         targetCtx.restore();
       }
@@ -2026,7 +2127,7 @@
 
         if (isPlaying && !isExporting) {
           const total = getTotalDuration();
-          if (syncActiveVideo()) playheadSec += dt;
+          playheadSec += dt;
           if (playheadSec >= total) {
             if (appState.loopOn && total > 0) {
               playheadSec = 0;
@@ -2034,7 +2135,6 @@
               playheadSec = total;
               isPlaying = false;
               stopBgmPlayback();
-              syncLocalVideosPlayState(false);
               updatePlayButtonUI();
             }
           }
@@ -2071,33 +2171,17 @@
       updatePlayButtonUI();
     }
 
-    let activeClipUid = null;
-    // 再生中のクリップだけを、指定の秒から音つきで動かす。準備中は false を返して時間を止める
-    function syncActiveVideo() {
-      const r = resolveTimelineAtTime(playheadSec);
-      if (!r) return true;
-      const v = localVideoElements[r.item.mediaId];
-      Object.keys(localVideoElements).forEach(function (id) {
-        if (localVideoElements[id] !== v) localVideoElements[id].pause();
-      });
-      if (!v) { activeClipUid = r.item.uid; return true; }
-      v.muted = false;
-      routeAudio(v);
-      v.volume = Math.max(0, Math.min(1, appState.bgm.origVolume / 100 * (r.item.volume === undefined ? 1 : r.item.volume / 100)));
-      if (v.seeking || v.readyState < 2) return false;
-      if (activeClipUid !== r.item.uid || Math.abs(v.currentTime - r.localMediaTime) > 0.3) {
-        activeClipUid = r.item.uid;
-        v.currentTime = r.localMediaTime;
-        return false;
-      }
-      if (v.paused && !v.ended) v.play().catch(function () {});
-      return true;
-    }
-
     function syncLocalVideosPlayState(shouldPlay) {
-      activeClipUid = null;
-      if (shouldPlay) return;
-      Object.keys(localVideoElements).forEach(function (id) { localVideoElements[id].pause(); });
+      Object.keys(localVideoElements).forEach(function (id) {
+        const v = localVideoElements[id];
+        if (!v) return;
+        v.volume = Math.max(0, Math.min(1, appState.bgm.origVolume / 100));
+        if (shouldPlay) {
+          v.play().catch(function () {});
+        } else {
+          v.pause();
+        }
+      });
     }
 
     function updatePlayButtonUI() {
@@ -2168,9 +2252,9 @@
         const usedBadgeHtml = m.used
           ? `<span class="thumb-badge used-badge">✓ 使用済み</span>`
           : `<span class="thumb-badge">未使用</span>`;
-        const mediaVisual = m.thumb
-          ? `<img class="media-thumb-video" src="${m.thumb}" alt="">`
-          : `<span class="thumb-badge" style="position:absolute;top:45%;left:35%">画像なし</span>`;
+        const mediaVisual = m.isLocal
+          ? `<video id="thumb-video-${m.id}" class="media-thumb-video" src="${m.objectUrl}" muted loop playsinline preload="metadata"></video>`
+          : `<canvas id="thumb-canvas-${m.id}" class="media-thumb-canvas" width="320" height="180"></canvas>`;
 
         return `<article class="media-card ${m.used ? 'is-used' : ''}" draggable="true" data-media-id="${m.id}"
           onmouseenter="onCardHoverStart('${m.id}')"
@@ -2183,6 +2267,7 @@
               <span class="thumb-badge">${m.aspect}</span>
               ${usedBadgeHtml}
             </div>
+            <span class="hover-play-indicator">▶ 動的プレビュー中</span>
             <span class="media-duration-pill">${m.duration.toFixed(1)}秒</span>
           </div>
           <div class="media-body">
@@ -2195,7 +2280,10 @@
               <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="addMediaToTimeline('${m.id}')">
                 + タイムラインへ
               </button>
-              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePreviewHoverCard('${m.id}', this)" title="プレビュー再生切替">
+                再生
+              </button>
+            </div>
           </div>
         </article>`;
       }).join('');
@@ -2306,28 +2394,25 @@
     // 10. Timeline Management (1-5 Clips, Drag & Drop, Reordering)
     // =========================================================================
     function addMediaToTimeline(mediaId) {
-      if (appState.timeline.length >= 10) {
-        setStatusLog('タイムラインは最大10本までです。不要なクリップを削除してから追加してください。');
+      if (appState.timeline.length >= 5) {
+        setStatusLog('タイムラインは最大5本までです。不要なクリップを削除してから追加してください。');
         return;
       }
       const media = appState.materials.find(function (m) { return m.id === mediaId; });
       if (!media) return;
-      if (media.aspect === 'プレビュー不可') { setStatusLog('この形式は表示できないため追加できません。'); return; }
-      ensureVideo(media);
       const uid = `tl_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-      const defaultEnd = Math.min(media.duration, media.isImage ? 3.0 : 5.0);
+      const defaultEnd = Math.min(media.duration, 5.0);
       const newItem = {
         uid: uid,
         mediaId: mediaId,
         trimStart: 0.0,
         trimEnd: Number(defaultEnd.toFixed(1)),
-        cropZoom: 100,
+        cropZoom: media.aspect.indexOf('9:16') !== -1 ? 100 : 115,
         cropX: 0,
         cropY: 0
       };
       appState.timeline.push(newItem);
       appState.selectedTimelineUid = uid;
-      playheadSec = getTotalDuration() - getClipDuration(newItem) + 0.05;
       renderTimeline();
       syncInspectorFromSelectedClip();
       refreshPreviewCanvas();
@@ -2390,10 +2475,10 @@
       if (totalBadge) totalBadge.textContent = `合計 ${total.toFixed(1)}秒`;
 
       const countLabel = document.getElementById('timeline-count-label');
-      if (countLabel) countLabel.textContent = `${appState.timeline.length} / 10 クリップ`;
+      if (countLabel) countLabel.textContent = `${appState.timeline.length} / 5 クリップ`;
 
       const headerStat = document.getElementById('header-timeline-stat');
-      if (headerStat) headerStat.innerHTML = `タイムライン: <strong>${appState.timeline.length} / 10本</strong>`;
+      if (headerStat) headerStat.innerHTML = `タイムライン: <strong>${appState.timeline.length} / 5本</strong>`;
 
       slotsEl.innerHTML = appState.timeline.map(function (item, idx) {
         const media = appState.materials.find(function (m) { return m.id === item.mediaId; });
@@ -2508,14 +2593,6 @@
       const previewCanvas = document.getElementById('preview-canvas');
       if (previewCanvas) {
         previewCanvas.addEventListener('pointerdown', function (e) {
-          const shown = resolveTimelineAtTime(playheadSec);
-          if (shown) {
-            appState.selectedTimelineUid = shown.item.uid;
-            if (shown.item.cropZoom < 115) shown.item.cropZoom = 115;
-            renderTimeline();
-            syncInspectorFromSelectedClip();
-            refreshPreviewCanvas();
-          }
           const clip = getSelectedTimelineClip();
           if (!clip) return;
           isPanDragging = true;
@@ -2558,38 +2635,19 @@
       return appState.timeline.find(function (c) { return c.uid === appState.selectedTimelineUid; }) || appState.timeline[0] || null;
     }
 
-    function setClipValue(key, value) {
-      const clip = getSelectedTimelineClip();
-      if (!clip) return;
-      clip[key] = value;
-      document.getElementById('lbl-clip-volume').textContent = (clip.volume === undefined ? 100 : clip.volume) + '%';
-      refreshPreviewCanvas();
-    }
-
     function syncInspectorFromSelectedClip() {
       const clip = getSelectedTimelineClip();
       if (!clip) return;
       const idx = appState.timeline.indexOf(clip);
       const media = appState.materials.find(function (m) { return m.id === clip.mediaId; });
       const maxDur = media ? media.duration : 12.0;
-      const isPhoto = Boolean(media && media.isImage);
-      const vol = clip.volume === undefined ? 100 : clip.volume;
-      document.getElementById('motion-group').hidden = !isPhoto;
-      document.getElementById('volume-group').hidden = isPhoto;
-      document.getElementById('speed-group').hidden = !isPhoto;
-      document.getElementById('clip-speed').value = String(clip.speed || 0.025);
-      document.getElementById('clip-motion').value = clip.motion || 'zoomout';
-      document.getElementById('clip-volume').value = vol;
-      document.getElementById('lbl-clip-volume').textContent = vol + '%';
 
       const pill = document.getElementById('selected-clip-pill');
       if (pill) pill.textContent = `#${idx + 1} 選択中`;
 
       const metaEl = document.getElementById('editing-clip-meta');
       if (metaEl && media) {
-        metaEl.textContent = media.isImage
-          ? `写真: ${media.file.name}（終了秒−開始秒が表示時間、初期3秒）`
-          : `動画: ${media.file.name}（元尺 ${media.duration.toFixed(1)}秒）`;
+        metaEl.textContent = `素材: ${media.student}（${media.aspect} / 元尺 ${media.duration.toFixed(1)}秒）`;
       }
 
       const usedDurEl = document.getElementById('clip-used-duration');
@@ -2860,6 +2918,7 @@
       appState.bgm.origVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
       const lbl = document.getElementById('lbl-orig-vol');
       if (lbl) lbl.textContent = `${appState.bgm.origVolume}%`;
+      syncLocalVideosPlayState(isPlaying);
       saveAppState();
     }
     function syncOrigVolFromSlider(val) {
@@ -2881,99 +2940,128 @@
       if (el) el.textContent = msg;
     }
 
-    let recDest = null;
-    const routed = new WeakSet();
-    // 動画の元音声を、スピーカーと録画の両方へつなぐ
-    function routeAudio(v) {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      if (!recDest) recDest = ctx.createMediaStreamDestination();
-      if (!v || routed.has(v)) return;
-      const src = ctx.createMediaElementSource(v);
-      src.connect(ctx.destination);
-      src.connect(recDest);
-      routed.add(v);
-    }
-
     async function startVideoExport() {
       if (isExporting || appState.timeline.length === 0) return;
-      const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
-        .find(function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); });
-      if (!mime) { setStatusLog('このChromeはMP4の書き出しに対応していません。Chromeを最新版に更新してください。'); return; }
+      isExporting = true;
+      isPlaying = false;
+      stopBgmPlayback();
+      updatePlayButtonUI();
+
       const btn = document.getElementById('btn-export-mp4');
       const bar = document.getElementById('export-progress-bar');
-      const res = document.getElementById('select-export-fps').value;
-      const outW = res.indexOf('1080') === 0 ? 1080 : 720;
-      const outH = outW === 1080 ? 1920 : 1280;
-      const name = document.getElementById('input-export-filename').value.trim() || 'reel';
-      stopBgmPlayback();
-      syncLocalVideosPlayState(false);
-      isExporting = true;
-      isPlaying = true;
-      playheadSec = 0;
-      btn.disabled = true;
-      updatePlayButtonUI();
-      routeAudio(null);
-      const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
-      const c2d = canvas.getContext('2d');
-      drawPreviewCompositeFrame(c2d, outW, outH, 0, false);
-      const stream = new MediaStream(canvas.captureStream(30).getVideoTracks().concat(recDest.stream.getAudioTracks()));
-      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
-      const chunks = [];
-      let failed = false;
-      let bgm = null;
-      let step = 0;
-      const total = getTotalDuration();
-      function finish() {
-        if (bgm) clearInterval(bgm);
+      const readyLbl = document.getElementById('export-ready-label');
+      if (btn) btn.disabled = true;
+      if (readyLbl) readyLbl.textContent = '書き出し中…';
+
+      const resSelect = document.getElementById('select-export-fps');
+      const useFhd = !resSelect || resSelect.value.indexOf('1080') !== -1;
+      const outW = useFhd ? 1080 : 720;
+      const outH = useFhd ? 1920 : 1280;
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = outW;
+      exportCanvas.height = outH;
+      const eCtx = exportCanvas.getContext('2d');
+
+      const totalSec = getTotalDuration();
+      const baseNameEl = document.getElementById('input-export-filename');
+      const baseName = (baseNameEl && baseNameEl.value.trim()) ? baseNameEl.value.trim() : 'morinos_short';
+
+      if (typeof MediaRecorder === 'undefined' || typeof exportCanvas.captureStream !== 'function') {
+        setStatusLog('この環境では MediaRecorder が利用できないため、代表フレームと縦書きテロップ合成構成データ（JSON）を出力します。');
         isExporting = false;
-        isPlaying = false;
-        syncLocalVideosPlayState(false);
-        btn.disabled = false;
-        playheadSec = 0;
-        refreshPreviewCanvas();
+        if (btn) btn.disabled = false;
+        if (readyLbl) readyLbl.textContent = '準備完了';
+        return;
       }
-      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-      recorder.onstop = function () {
-        finish();
-        if (failed) { setStatusLog('動画の読み込みが止まったため中止しました。もう一度お試しください。'); return; }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
-        a.download = name + '.mp4';
-        a.click();
-        setStatusLog('書き出し完了: ' + name + '.mp4');
-      };
-      recorder.start(250);
-      recorder.pause();
-      if (appState.bgm.track !== 'none') {
-        bgm = setInterval(function () {
-          if (recorder.state === 'recording') triggerBgmNote(audioCtx, recDest, appState.bgm.track, step++);
-        }, appState.bgm.track === 'woodshop_rhythm' ? 320 : 520);
+
+      const stream = exportCanvas.captureStream(30);
+      // Mix Web Audio BGM stream into MediaRecorder when available
+      const ctx = ensureAudioCtx();
+      let destStreamNode = null;
+      let exportBgmInterval = null;
+      if (ctx && appState.bgm.track !== 'none') {
+        destStreamNode = ctx.createMediaStreamDestination();
+        destStreamNode.stream.getAudioTracks().forEach(function (track) {
+          stream.addTrack(track);
+        });
       }
-      let last = performance.now();
-      let waiting = 0;
-      function frame(now) {
-        const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
-        last = now;
-        // 頭出し中は録画を止めて、固まった画面が入らないようにする
-        if (syncActiveVideo()) {
-          waiting = 0;
-          if (recorder.state === 'paused') recorder.resume();
-          else playheadSec += dt;
-          drawPreviewCompositeFrame(c2d, outW, outH, Math.min(total, playheadSec), false);
-        } else {
-          waiting += dt;
-          if (recorder.state === 'recording') recorder.pause();
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      let chosenMime = '';
+      for (let i = 0; i < mimeCandidates.length; i++) {
+        if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
+          chosenMime = mimeCandidates[i];
+          break;
         }
-        bar.style.width = Math.min(100, playheadSec / total * 100) + '%';
-        setStatusLog('書き出し中… このタブを開いたままにしてください。');
-        if (waiting > 20) failed = true;
-        if (playheadSec < total && !failed) requestAnimationFrame(frame);
-        else recorder.stop();
       }
-      requestAnimationFrame(frame);
+
+      const chunks = [];
+      let recorder;
+      try {
+        recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      } catch (e) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      recorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = function () {
+        if (exportBgmInterval) clearInterval(exportBgmInterval);
+        const isMp4 = chosenMime.indexOf('mp4') !== -1;
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+
+        isExporting = false;
+        if (btn) btn.disabled = false;
+        if (bar) bar.style.width = '100%';
+        if (readyLbl) readyLbl.textContent = '書き出し完了';
+        setStatusLog(`書き出し完了（${baseName}.${ext} / ${outW}×${outH} / ${totalSec.toFixed(1)}秒）。続けて下のボタンで「02_使用済み素材」へのマーキングを実行できます。`);
+      };
+
+      recorder.start(250);
+      if (destStreamNode && ctx) {
+        let step = 0;
+        const intervalMs = appState.bgm.track === 'woodshop_rhythm' ? 320 : 520;
+        triggerBgmNote(ctx, destStreamNode, appState.bgm.track, step++);
+        exportBgmInterval = setInterval(function () {
+          triggerBgmNote(ctx, destStreamNode, appState.bgm.track, step++);
+        }, intervalMs);
+      }
+
+      const startTime = performance.now();
+      function renderExportFrame(now) {
+        const elapsedSec = (now - startTime) / 1000;
+        const pct = Math.min(100, Math.round((elapsedSec / totalSec) * 100));
+        if (bar) bar.style.width = `${pct}%`;
+        setStatusLog(`9:16 縦型動画を合成レンダリング中… ${pct}% (${elapsedSec.toFixed(1)}s / ${totalSec.toFixed(1)}s)`);
+
+        drawPreviewCompositeFrame(eCtx, outW, outH, Math.min(totalSec, elapsedSec), false);
+        if (elapsedSec < totalSec) {
+          requestAnimationFrame(renderExportFrame);
+        } else {
+          setTimeout(function () {
+            if (recorder.state !== 'inactive') recorder.stop();
+          }, 120);
+        }
+      }
+      requestAnimationFrame(renderExportFrame);
     }
 
     function markTimelineMaterialsUsed() {
@@ -3048,8 +3136,11 @@
       }
       btn.dataset.armed = 'false';
       btn.textContent = '編集を初期化';
-      localStorage.removeItem(DRAFT_KEY);
-      appState.timeline = [];
+      appState.materials = JSON.parse(JSON.stringify(INITIAL_MATERIALS));
+      appState.timeline = [
+        { uid: 'tl_1', mediaId: 'drv_1a9F_hinoki', trimStart: 1.0, trimEnd: 6.0, cropZoom: 115, cropX: 0, cropY: 0 },
+        { uid: 'tl_2', mediaId: 'drv_2b7K_lathe', trimStart: 0.5, trimEnd: 5.5, cropZoom: 100, cropX: 0, cropY: 0 }
+      ];
       appState.selectedTimelineUid = 'tl_1';
       appState.telop.text = TELOP_PRESETS[0];
       playheadSec = 0;
@@ -3112,168 +3203,6 @@
     // =========================================================================
     // 13. Initialization
     // =========================================================================
-    
-    // ===== OneDrive同期フォルダの読み込み =====
-    function folderDb(key, value) {
-      return new Promise(function (res) {
-        try {
-          const r = indexedDB.open('pr-studio', 1);
-          r.onupgradeneeded = function () { r.result.createObjectStore('s'); };
-          r.onerror = function () { res(null); };
-          r.onsuccess = function () {
-            const st = r.result.transaction('s', value === undefined ? 'readonly' : 'readwrite').objectStore('s');
-            const q = value === undefined ? st.get(key) : st.put(value, key);
-            q.onsuccess = function () { res(q.result); };
-            q.onerror = function () { res(null); };
-          };
-        } catch (e) { res(null); }
-      });
-    }
-    async function collectVideos(dir, path, out) {
-      for await (const [name, h] of dir.entries()) {
-        if (h.kind === 'directory') await collectVideos(h, path + name + '/', out);
-        else if (/\.(mp4|mov|m4v|webm|jpe?g|png|webp|heic)$/i.test(name)) out.push({ path: path + name, file: await h.getFile() });
-      }
-    }
-    const localImageElements = {};
-    function isImageName(n) { return /\.(jpe?g|png|webp|heic)$/i.test(n); }
-    async function readImageThumb(file) {
-      try {
-        const b = await createImageBitmap(file);
-        const c = document.createElement('canvas');
-        c.width = 240;
-        c.height = Math.round(240 * b.height / b.width);
-        c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
-        const t = { img: c.toDataURL('image/jpeg', 0.6), duration: 15, w: b.width, h: b.height };
-        b.close();
-        return t;
-      } catch (e) { return null; }
-    }
-    function readThumb(file) {
-      if (isImageName(file.name)) return readImageThumb(file);
-      return new Promise(function (res) {
-        const v = document.createElement('video');
-        const url = URL.createObjectURL(file);
-        const done = function (x) { clearTimeout(timer); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); res(x); };
-        const timer = setTimeout(function () { done(null); }, 120000);
-        v.muted = true;
-        v.preload = 'auto';
-        v.onloadeddata = function () { v.currentTime = Math.min(1, v.duration / 2) || 0.1; };
-        v.onseeked = function () {
-          if (!v.videoWidth) return done(null);
-          const c = document.createElement('canvas');
-          c.width = 240;
-          c.height = Math.round(240 * v.videoHeight / v.videoWidth);
-          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-          done({ img: c.toDataURL('image/jpeg', 0.6), duration: v.duration, w: v.videoWidth, h: v.videoHeight });
-        };
-        v.onerror = function () { done(null); };
-        v.src = url;
-      });
-    }
-    function escapeText(t) {
-      return t.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
-    }
-    let folderBusy = false;
-    async function showFolder(dir) {
-      if (folderBusy) return;
-      folderBusy = true;
-      const status = document.getElementById('folder-status');
-      try {
-        status.textContent = '動画を探しています…';
-        const found = [];
-        await collectVideos(dir, '', found);
-        found.sort(function (a, b) { return b.file.lastModified - a.file.lastModified; });
-        appState.materials = found.map(function (f) {
-          const name = escapeText(f.file.name);
-          return { id: 'f' + Array.from(f.path + f.file.size).reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) >>> 0; }, 7),
-            student: name, dept: Math.round(f.file.size / 1048576) + 'MB', date: new Date(f.file.lastModified).toLocaleDateString('ja-JP'),
-            aspect: '確認中', isImage: isImageName(f.file.name), duration: isImageName(f.file.name) ? 15 : 5, comment: '', used: false, isLocal: true, file: f.file, thumb: '',
-            key: 't:' + f.path + ':' + f.file.size + ':' + f.file.lastModified };
-        });
-        appState.timeline = [];
-        playheadSec = 0;
-        renderMediaLibrary(); renderTimeline(); refreshPreviewCanvas();
-        const list = appState.materials;
-        for (let i = 0; i < list.length; i++) {
-          const m = list[i];
-          status.textContent = 'サムネイル作成中 ' + (i + 1) + ' / ' + list.length;
-          let t = await folderDb(m.key);
-          if (!t) { t = await readThumb(m.file); if (t) await folderDb(m.key, t); }
-          if (t) {
-            m.thumb = t.img;
-            m.duration = Math.floor(t.duration * 10) / 10;
-            m.aspect = (m.isImage ? '写真 ' : '動画 ') + (t.h > t.w ? '縦' : '横');
-          } else m.aspect = 'プレビュー不可';
-          renderMediaLibrary();
-        }
-        restoreDraft();
-        status.textContent = list.length + '件を読み込みました。';
-      } catch (e) {
-        status.textContent = '読み込めませんでした: ' + e.message;
-      } finally { folderBusy = false; }
-    }
-    async function pickFolder() {
-      if (!window.showDirectoryPicker) { document.getElementById('folder-status').textContent = 'パソコン版のChromeで開いてください。'; return; }
-      try {
-        const dir = await window.showDirectoryPicker();
-        await folderDb('dir', dir);
-        await showFolder(dir);
-      } catch (e) {}
-    }
-    async function reopenFolder() {
-      const dir = await folderDb('dir');
-      if (!dir) return pickFolder();
-      if (await dir.requestPermission({ mode: 'read' }) === 'granted') await showFolder(dir);
-    }
-    // 動画本体はタイムラインに入れた時だけ読む
-    function ensureVideo(m) {
-      if (!m || !m.file || localVideoElements[m.id] || localImageElements[m.id]) return;
-      if (m.isImage) {
-        const img = new Image();
-        img.onload = function () { refreshPreviewCanvas(); };
-        img.src = URL.createObjectURL(m.file);
-        localImageElements[m.id] = img;
-        return;
-      }
-      const v = document.createElement('video');
-      v.muted = true;
-      v.playsInline = true;
-      v.preload = 'auto';
-      v.onloadeddata = v.onseeked = function () { refreshPreviewCanvas(); };
-      v.src = URL.createObjectURL(m.file);
-      localVideoElements[m.id] = v;
-    }
-
-    const DRAFT_KEY = 'pr-studio-draft';
-    function saveDraft() {
-      if (folderBusy || isExporting || !appState.timeline.length) return;
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ timeline: appState.timeline, telop: appState.telop, endTelop: appState.endTelop, bgm: appState.bgm }));
-      } catch (e) {}
-    }
-    function restoreDraft() {
-      try {
-        const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
-        if (!d || appState.timeline.length) return;
-        appState.timeline = d.timeline.filter(function (t) {
-          const m = appState.materials.find(function (x) { return x.id === t.mediaId; });
-          if (m) ensureVideo(m);
-          return Boolean(m);
-        });
-        Object.assign(appState.telop, d.telop);
-        Object.assign(appState.endTelop, d.endTelop);
-        Object.assign(appState.bgm, d.bgm);
-        if (appState.timeline.length) appState.selectedTimelineUid = appState.timeline[0].uid;
-        hydrateAllInputsFromState();
-        document.getElementById('end-text').value = appState.endTelop.text;
-        document.getElementById('end-sec').value = appState.endTelop.seconds;
-        renderTimeline(); syncInspectorFromSelectedClip(); refreshPreviewCanvas();
-      } catch (e) {}
-    }
-    setInterval(saveDraft, 2000);
-    window.addEventListener('beforeunload', saveDraft);
-
     async function initStudio() {
       await loadAppState();
       hydrateAllInputsFromState();
@@ -3284,10 +3213,6 @@
       refreshPreviewCanvas();
       renderGasSyncJson();
       startMainAnimationLoop();
-      // Chromeで「毎回許可」を選んでいれば、開くだけで一覧を出す
-      folderDb('dir').then(async function (dir) {
-        if (dir && await dir.queryPermission({ mode: 'read' }) === 'granted') showFolder(dir);
-      });
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
