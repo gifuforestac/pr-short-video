@@ -972,10 +972,14 @@
       </div>
 
       <div class="filter-toolbar">
-        <div><button type="button" class="btn btn-primary btn-sm" onclick="pickFolder()">フォルダを選ぶ</button>
+        <div><button type="button" class="btn btn-primary btn-sm" onclick="msSignIn()">サインインして読み込む</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="loadRemote()">一覧を更新</button>
+        <details><summary class="brand-subtitle">サインインを使わない方法</summary>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="pickFolder()">フォルダを選ぶ</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="reopenFolder()">前回のフォルダを開く</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('pick-files').click()">ファイルを選ぶ（ここへドロップも可）</button>
         <input type="file" id="pick-files" class="visually-hidden" multiple accept="video/*,image/*,.heic" onchange="showPicked(this.files)">
+        </details>
         <div class="brand-subtitle" id="folder-status">OneDriveの提出フォルダを選んでください。</div></div>
         <div class="field-group">
           <label class="field-label" for="search-media">素材・学生名・コメントで絞り込み</label>
@@ -1361,6 +1365,7 @@
 
   <!-- BOTTOM BAND: Croquis Gallery Architecture & GAS Sync Preview -->
   <api-shim></api-shim>
+  <script src="msal-browser.min.js"></script>
   <script>
     // =========================================================================
     // 1. Source-Grounded Forestry Academy Material Data (Croquis Gallery schema)
@@ -2082,7 +2087,12 @@
       Object.keys(localVideoElements).forEach(function (id) {
         if (localVideoElements[id] !== v) localVideoElements[id].pause();
       });
-      if (!v) { activeClipUid = r.item.uid; return true; }
+      if (!v) {
+        const mm = appState.materials.find(function (x) { return x.id === r.item.mediaId; });
+        if (mm && mm.remote && !localImageElements[mm.id]) { ensureVideo(mm); return false; }
+        activeClipUid = r.item.uid;
+        return true;
+      }
       v.muted = false;
       routeAudio(v);
       v.volume = Math.max(0, Math.min(1, appState.bgm.origVolume / 100 * (r.item.volume === undefined ? 1 : r.item.volume / 100)));
@@ -2902,6 +2912,9 @@
       const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
         .find(function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); });
       if (!mime) { setStatusLog('このChromeはMP4の書き出しに対応していません。Chromeを最新版に更新してください。'); return; }
+      const notReady = appState.timeline.map(function (t) { return appState.materials.find(function (x) { return x.id === t.mediaId; }); })
+        .filter(function (x) { return x && x.remote && !localVideoElements[x.id] && !localImageElements[x.id]; });
+      if (notReady.length) { notReady.forEach(ensureVideo); setStatusLog('素材をダウンロード中です。完了してから、もう一度書き出してください。'); return; }
       const btn = document.getElementById('btn-export-mp4');
       const bar = document.getElementById('export-progress-bar');
       const res = document.getElementById('select-export-fps').value;
@@ -3257,6 +3270,10 @@
     }
     // 動画本体はタイムラインに入れた時だけ読む
     function ensureVideo(m) {
+      if (m && m.remote && !m.file) {
+        if (!m.loading) fetchRemote(m).then(function (f) { if (f) { ensureVideo(m); refreshPreviewCanvas(); } });
+        return;
+      }
       if (!m || !m.file || localVideoElements[m.id] || localImageElements[m.id]) return;
       if (m.isImage) {
         const img = new Image();
@@ -3303,6 +3320,128 @@
     setInterval(saveDraft, 2000);
     window.addEventListener('beforeunload', saveDraft);
 
+// ===== Microsoft 365 にサインインして、SharePointの提出フォルダを直接読む =====
+    const MS_CLIENT_ID = '0b1fcbb7-d8d8-4b9e-8995-f2ff9a03eca0';
+    const MS_TENANT_ID = '42fb567d-ba30-41a5-9263-059b720c0a61';
+    const MS_REDIRECT = 'https://gifuforestac.github.io/pr-short-video/';
+    const MS_SCOPES = ['Files.Read.All'];
+    const FOLDER_LINK = 'https://gifuforestac.sharepoint.com/:f:/r/sites/msteams_0bf021/Shared%20Documents/%E3%82%A2%E3%83%97%E3%83%AA/Microsoft%20Forms/%E3%82%A2%E3%82%AB%E3%83%87%E3%83%9F%E3%83%BC%E3%81%AE10%E7%A7%92%E3%80%81%E6%8B%BE%E3%81%A3%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99%E3%80%82?d=w11b2754ebb4e4c8fbc233e6874e60dc2&csf=1&web=1&e=pi9R2s';
+    const GRAPH = 'https://graph.microsoft.com/v1.0';
+    let msalApp = null;
+    let msAccount = null;
+    function folderStatus(t) { document.getElementById('folder-status').textContent = t; }
+
+    async function msInit() {
+      if (!window.msal) return false;
+      msalApp = new msal.PublicClientApplication({
+        auth: { clientId: MS_CLIENT_ID, authority: 'https://login.microsoftonline.com/' + MS_TENANT_ID, redirectUri: MS_REDIRECT },
+        cache: { cacheLocation: 'localStorage' }
+      });
+      await msalApp.initialize();
+      const r = await msalApp.handleRedirectPromise();
+      msAccount = (r && r.account) || msalApp.getAllAccounts()[0] || null;
+      return Boolean(msAccount);
+    }
+    function msSignIn() {
+      if (!msalApp) { folderStatus('サインインの準備ができていません。'); return; }
+      if (location.origin + location.pathname !== MS_REDIRECT) { folderStatus('サインインは公式のアドレスから行ってください: ' + MS_REDIRECT); return; }
+      msalApp.loginRedirect({ scopes: MS_SCOPES });
+    }
+    async function msToken() {
+      try {
+        return (await msalApp.acquireTokenSilent({ scopes: MS_SCOPES, account: msAccount })).accessToken;
+      } catch (e) {
+        await msalApp.acquireTokenRedirect({ scopes: MS_SCOPES });
+        return null;
+      }
+    }
+    async function graphGet(url) {
+      const token = await msToken();
+      if (!token) return null;
+      const r = await fetch(url.indexOf('http') === 0 ? url : GRAPH + url, { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error('Graph ' + r.status);
+      return r.json();
+    }
+    function shareId(url) {
+      return 'u!' + btoa(url).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+    }
+    async function listChildren(driveId, itemId, out) {
+      let next = '/drives/' + driveId + '/items/' + itemId + '/children?$expand=thumbnails&$top=200';
+      while (next) {
+        const page = await graphGet(next);
+        for (const it of page.value) {
+          if (it.folder) await listChildren(driveId, it.id, out);
+          else if (MEDIA_RE.test(it.name)) out.push({ it: it, driveId: driveId });
+        }
+        next = page['@odata.nextLink'] || null;
+      }
+    }
+    async function loadRemote() {
+      if (folderBusy) return;
+      folderBusy = true;
+      try {
+        folderStatus('SharePointを読み込んでいます…');
+        const u = new URL(FOLDER_LINK);
+        const direct = u.origin + u.pathname.replace(/^\/:f:\/r/, '');
+        let root = null;
+        for (const link of [FOLDER_LINK, direct]) {
+          try { root = await graphGet('/shares/' + shareId(link) + '/driveItem'); if (root) break; } catch (e) {}
+        }
+        if (!root) throw new Error('提出フォルダを開けませんでした。広報の担当者に連絡してください。');
+        const found = [];
+        await listChildren(root.parentReference.driveId, root.id, found);
+        found.sort(function (a, b) { return new Date(b.it.lastModifiedDateTime) - new Date(a.it.lastModifiedDateTime); });
+        appState.materials = found.map(function (f) {
+          const it = f.it;
+          const isImage = isImageName(it.name);
+          const th = it.thumbnails && it.thumbnails[0] ? (it.thumbnails[0].medium || it.thumbnails[0].small || it.thumbnails[0].large) : null;
+          const w = (it.video && it.video.width) || (it.image && it.image.width) || 0;
+          const h = (it.video && it.video.height) || (it.image && it.image.height) || 0;
+          const heic = /\.heic$/i.test(it.name);
+          return { id: 'r' + it.id.replace(/[^A-Za-z0-9]/g, ''), student: escapeText(it.name), fileName: it.name,
+            dept: Math.round(it.size / 1048576) + 'MB', date: new Date(it.lastModifiedDateTime).toLocaleDateString('ja-JP'),
+            aspect: heic ? 'プレビュー不可' : (isImage ? '写真 ' : '動画 ') + (h > w ? '縦' : '横'),
+            isImage: isImage, duration: isImage ? 15 : Math.max(1, Math.floor(((it.video && it.video.duration) || 10000) / 100) / 10),
+            comment: '', used: false, isLocal: true, file: null, thumb: th ? th.url : '',
+            remote: { driveId: f.driveId, itemId: it.id, type: (it.file && it.file.mimeType) || '' } };
+        });
+        appState.timeline = [];
+        playheadSec = 0;
+        renderMediaLibrary(); renderTimeline(); refreshPreviewCanvas();
+        restoreDraft();
+        folderStatus(appState.materials.length + '件を読み込みました（' + msAccount.username + '）。');
+      } catch (e) {
+        folderStatus('読み込めませんでした: ' + e.message);
+      } finally { folderBusy = false; }
+    }
+    // 動画・写真の本体は、使うと決めた時だけダウンロードする
+    async function fetchRemote(m) {
+      m.loading = true;
+      try {
+        const info = await graphGet('/drives/' + m.remote.driveId + '/items/' + m.remote.itemId);
+        let res;
+        try { res = await fetch(info['@microsoft.graph.downloadUrl']); if (!res.ok) throw new Error('x'); }
+        catch (e) { res = await fetch(GRAPH + '/drives/' + m.remote.driveId + '/items/' + m.remote.itemId + '/content', { headers: { Authorization: 'Bearer ' + (await msToken()) } }); }
+        if (!res.ok) throw new Error('download ' + res.status);
+        const total = Number(res.headers.get('Content-Length')) || m.size || 0;
+        const reader = res.body.getReader();
+        const chunks = [];
+        let got = 0;
+        for (;;) {
+          const x = await reader.read();
+          if (x.done) break;
+          chunks.push(x.value);
+          got += x.value.length;
+          setStatusLog('ダウンロード中: ' + m.fileName + (total ? '（' + Math.round(got / total * 100) + '%）' : ''));
+        }
+        m.file = new File(chunks, m.fileName, { type: m.remote.type });
+        setStatusLog(m.fileName + ' を読み込みました。');
+      } catch (e) {
+        setStatusLog('ダウンロードできませんでした: ' + e.message);
+      } finally { m.loading = false; }
+      return m.file;
+    }
+
     async function initStudio() {
       await loadAppState();
       hydrateAllInputsFromState();
@@ -3314,9 +3453,15 @@
       renderGasSyncJson();
       startMainAnimationLoop();
       // Chromeで「毎回許可」を選んでいれば、開くだけで一覧を出す
-      folderDb('dir').then(async function (dir) {
-        if (dir && await dir.queryPermission({ mode: 'read' }) === 'granted') showFolder(dir);
-      });
+      let signedIn = false;
+      try { signedIn = await msInit(); } catch (e) { folderStatus('サインインの準備に失敗しました: ' + e.message); }
+      if (signedIn) loadRemote();
+      else {
+        folderStatus('「サインインして読み込む」を押してください。');
+        folderDb('dir').then(async function (dir) {
+          if (dir && await dir.queryPermission({ mode: 'read' }) === 'granted') showFolder(dir);
+        });
+      }
 
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
