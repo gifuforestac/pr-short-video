@@ -8,7 +8,7 @@
   <title>森林文化アカデミー 広報SNSショート動画編集スタジオ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
@@ -1105,6 +1105,14 @@
               <option value="0.09">はやい</option>
             </select>
           </div>
+          <div class="field-group" id="split-group">
+            <span class="field-label">1本の動画から何か所か切り抜く</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="splitClipAtPlayhead()">いまの位置で分割</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="duplicateSelectedClip()">この区間を複製</button>
+            </div>
+            <span class="brand-subtitle">再生位置のつまみで場所を決め、「分割」で2つにします。要らない方は ✕ で削除します。</span>
+          </div>
           <div class="field-group" id="volume-group">
             <label class="field-label" for="clip-volume">この動画の音量 <span class="field-value" id="lbl-clip-volume">100%</span></label>
             <input type="range" id="clip-volume" min="0" max="100" value="100" oninput="setClipValue('volume', Number(this.value))">
@@ -1218,6 +1226,19 @@
             </div>
           </div>
 
+          <div class="field-group">
+            <label class="field-label" for="select-telop-orient">文字の向き・書体</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <select id="select-telop-orient" class="select-input" onchange="onTelopStyleChange('orientation', this.value)">
+                <option value="vertical">縦書き</option>
+                <option value="horizontal">横書き</option>
+              </select>
+              <select id="select-telop-font" class="select-input" onchange="onTelopStyleChange('font', this.value)">
+                <option value="sans">ゴシック体</option>
+                <option value="serif">明朝体</option>
+              </select>
+            </div>
+          </div>
           <div class="field-group">
             <label class="field-label" for="select-telop-pos">画面配置（セーフゾーン配慮）</label>
             <select id="select-telop-pos" class="select-input" onchange="onTelopPositionChange(this.value)">
@@ -1350,6 +1371,7 @@
           <i data-lucide="film" size="16" aria-hidden="true"></i>
           9:16 ショート動画を書き出し（MP4）
         </button>
+        <button type="button" class="btn btn-secondary" id="btn-export-cancel" hidden onclick="exportAbort = true">書き出しを中止</button>
 
         <button type="button" class="btn btn-secondary" id="btn-mark-drive-used" hidden onclick="markTimelineMaterialsUsed()">
           <i data-lucide="folder-check" size="16" aria-hidden="true"></i>
@@ -1393,6 +1415,8 @@
         enabled: true,
         text: TELOP_PRESETS[0],
         fontSize: 48,
+        font: 'sans',
+        orientation: 'vertical',
         position: 'top-right',
         color: '#FFFFFF',
         backdrop: true,
@@ -1630,15 +1654,59 @@
     ]);
     const KINSOKU_SMALL = new Set(['、', '。', '，', '．', 'っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ', 'ッ', 'ャ', 'ュ', 'ョ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ']);
 
+    function telopFamily(cfg) {
+      return cfg.font === 'serif' ? "'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif" : "'Noto Sans JP', sans-serif";
+    }
+    function renderHorizontalTelop(ctx, W, H, cfg, scale) {
+      const lines = cfg.text.split('\n');
+      let fs = Math.round(cfg.fontSize * scale);
+      ctx.save();
+      ctx.font = `700 ${fs}px ${telopFamily(cfg)}`;
+      ctx.textBaseline = 'middle';
+      let maxW = 1;
+      lines.forEach(function (l) { maxW = Math.max(maxW, ctx.measureText(l).width); });
+      if (maxW > W * 0.86) {
+        fs = Math.floor(fs * W * 0.86 / maxW);
+        ctx.font = `700 ${fs}px ${telopFamily(cfg)}`;
+        maxW = W * 0.86;
+      }
+      const lh = fs * 1.45, bh = lines.length * lh, padX = fs * 0.6, padY = fs * 0.45;
+      const mSide = W * 0.07, mTop = H * 0.10;
+      let x, y, align;
+      if (cfg.position === 'top-right' || cfg.position === 'center-right') { x = W - mSide; align = 'right'; }
+      else if (cfg.position === 'top-left') { x = mSide; align = 'left'; }
+      else { x = W / 2; align = 'center'; }
+      y = (cfg.position === 'top-right' || cfg.position === 'top-left') ? mTop : (H - bh) / 2;
+      const left = align === 'right' ? x - maxW : (align === 'center' ? x - maxW / 2 : x);
+      if (cfg.backdrop) {
+        ctx.fillStyle = cfg.color === '#222120' ? 'rgba(241, 239, 233, 0.84)' : 'rgba(28, 33, 27, 0.58)';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(left - padX, y - padY, maxW + padX * 2, bh + padY * 2, Math.round(12 * scale));
+        else ctx.rect(left - padX, y - padY, maxW + padX * 2, bh + padY * 2);
+        ctx.fill();
+      }
+      ctx.textAlign = align;
+      ctx.lineWidth = Math.max(2, fs * 0.14);
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = cfg.color === '#222120' ? 'rgba(241, 239, 233, 0.92)' : 'rgba(22, 26, 21, 0.88)';
+      ctx.fillStyle = cfg.color;
+      lines.forEach(function (l, i) {
+        ctx.strokeText(l, x, y + i * lh + lh / 2);
+        ctx.fillText(l, x, y + i * lh + lh / 2);
+      });
+      ctx.restore();
+    }
+
     function renderVerticalTelopOnCanvas(ctx, canvasW, canvasH, telopCfg, scaleRatio) {
       if (!ctx || !telopCfg || !telopCfg.enabled || typeof telopCfg.text !== 'string' || !telopCfg.text.trim()) return;
+      if (telopCfg.orientation === 'horizontal') return renderHorizontalTelop(ctx, canvasW, canvasH, telopCfg, scaleRatio);
       const lines = telopCfg.text.split('\n');
       const fontSize = Math.round(telopCfg.fontSize * scaleRatio);
       const charStep = fontSize * 1.12;
       const colStep = fontSize * 1.48;
 
       ctx.save();
-      ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
+      ctx.font = `700 ${fontSize}px ${telopFamily(telopCfg)}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -1931,6 +1999,12 @@
       }
     }
 
+    function fmtMS(sec) {
+      const m = Math.floor(sec / 60);
+      const t = (sec - m * 60).toFixed(1);
+      return m ? m + '分' + t + '秒' : t + '秒';
+    }
+
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = (sec % 60).toFixed(1);
@@ -2195,7 +2269,7 @@
               <span class="thumb-badge">${m.aspect}</span>
               ${usedBadgeHtml}
             </div>
-            <span class="media-duration-pill">${m.duration.toFixed(1)}秒</span>
+            <span class="media-duration-pill">${fmtMS(m.duration)}</span>
           </div>
           <div class="media-body">
             <div class="media-title-row">
@@ -2399,7 +2473,7 @@
 
       const total = getTotalDuration();
       const totalBadge = document.getElementById('total-duration-badge');
-      if (totalBadge) totalBadge.textContent = `合計 ${total.toFixed(1)}秒`;
+      if (totalBadge) totalBadge.textContent = `合計 ${fmtMS(total)}`;
 
       const countLabel = document.getElementById('timeline-count-label');
       if (countLabel) countLabel.textContent = `${appState.timeline.length} / 10 クリップ`;
@@ -2419,10 +2493,10 @@
           ondrop="onTimelineItemDrop(event, ${idx})">
           <div class="tl-clip-top">
             <span class="tl-index">#${idx + 1}</span>
-            <span class="tl-meta">${dur.toFixed(1)}秒</span>
+            <span class="tl-meta">${fmtMS(dur)}</span>
           </div>
           <div class="tl-name">${name}</div>
-          <div class="tl-meta">${item.trimStart.toFixed(1)}s – ${item.trimEnd.toFixed(1)}s</div>
+          <div class="tl-meta">${formatTime(item.trimStart)} – ${formatTime(item.trimEnd)}</div>
           <div class="tl-actions" onclick="event.stopPropagation()">
             <button type="button" class="tl-mini-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveTimelineClip(${idx}, -1)" aria-label="前へ移動">←</button>
             <button type="button" class="tl-mini-btn" ${idx === appState.timeline.length - 1 ? 'disabled' : ''} onclick="moveTimelineClip(${idx}, 1)" aria-label="後ろへ移動">→</button>
@@ -2570,6 +2644,31 @@
       return appState.timeline.find(function (c) { return c.uid === appState.selectedTimelineUid; }) || appState.timeline[0] || null;
     }
 
+    function newClipUid() { return 'tl_' + Date.now() + '_' + Math.floor(Math.random() * 1000); }
+    function splitClipAtPlayhead() {
+      const r = resolveTimelineAtTime(playheadSec);
+      if (!r) return;
+      const clip = r.item;
+      const t = Math.round(r.localMediaTime * 10) / 10;
+      if (t <= clip.trimStart + 0.3 || t >= clip.trimEnd - 0.3) { setStatusLog('分割する位置は、クリップの端から0.3秒以上内側にしてください。'); return; }
+      if (appState.timeline.length >= 10) { setStatusLog('タイムラインは最大10本までです。'); return; }
+      const copy = Object.assign({}, clip, { uid: newClipUid(), trimStart: t });
+      clip.trimEnd = t;
+      appState.timeline.splice(appState.timeline.indexOf(clip) + 1, 0, copy);
+      renderTimeline(); syncInspectorFromSelectedClip(); refreshPreviewCanvas();
+      setStatusLog('#' + (appState.timeline.indexOf(clip) + 1) + ' を2つに分けました。');
+    }
+    function duplicateSelectedClip() {
+      const clip = getSelectedTimelineClip();
+      if (!clip) return;
+      if (appState.timeline.length >= 10) { setStatusLog('タイムラインは最大10本までです。'); return; }
+      const copy = Object.assign({}, clip, { uid: newClipUid() });
+      appState.timeline.splice(appState.timeline.indexOf(clip) + 1, 0, copy);
+      appState.selectedTimelineUid = copy.uid;
+      renderTimeline(); syncInspectorFromSelectedClip(); refreshPreviewCanvas();
+      setStatusLog('複製しました。カットの開始秒と終了秒を変えて、別の区間にしてください。');
+    }
+
     function setClipValue(key, value) {
       const clip = getSelectedTimelineClip();
       if (!clip) return;
@@ -2588,6 +2687,7 @@
       const vol = clip.volume === undefined ? 100 : clip.volume;
       document.getElementById('motion-group').hidden = !isPhoto;
       document.getElementById('volume-group').hidden = isPhoto;
+      document.getElementById('split-group').hidden = isPhoto;
       document.getElementById('speed-group').hidden = !isPhoto;
       document.getElementById('clip-speed').value = String(clip.speed || 0.025);
       document.getElementById('clip-motion').value = clip.motion || 'zoomout';
@@ -2601,11 +2701,11 @@
       if (metaEl && media) {
         metaEl.textContent = media.isImage
           ? `写真: ${media.file.name}（終了秒−開始秒が表示時間、初期3秒）`
-          : `動画: ${media.file.name}（元尺 ${media.duration.toFixed(1)}秒）`;
+          : `動画: ${media.file.name}（元尺 ${fmtMS(media.duration)}）`;
       }
 
       const usedDurEl = document.getElementById('clip-used-duration');
-      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+      if (usedDurEl) usedDurEl.textContent = `${fmtMS(getClipDuration(clip))}`;
 
       // Trim Start
       const sStart = document.getElementById('slider-trim-start');
@@ -2613,7 +2713,7 @@
       const lStart = document.getElementById('lbl-trim-start');
       if (sStart) { sStart.max = (maxDur - 0.5).toFixed(1); sStart.value = clip.trimStart; }
       if (nStart) { nStart.max = (maxDur - 0.5).toFixed(1); nStart.value = clip.trimStart; }
-      if (lStart) lStart.textContent = `${clip.trimStart.toFixed(1)}秒`;
+      if (lStart) lStart.textContent = `${fmtMS(clip.trimStart)}`;
 
       // Trim End
       const sEnd = document.getElementById('slider-trim-end');
@@ -2621,7 +2721,7 @@
       const lEnd = document.getElementById('lbl-trim-end');
       if (sEnd) { sEnd.max = maxDur.toFixed(1); sEnd.value = clip.trimEnd; }
       if (nEnd) { nEnd.max = maxDur.toFixed(1); nEnd.value = clip.trimEnd; }
-      if (lEnd) lEnd.textContent = `${clip.trimEnd.toFixed(1)}秒`;
+      if (lEnd) lEnd.textContent = `${fmtMS(clip.trimEnd)}`;
 
       // Crop Zoom, X, Y
       const sZoom = document.getElementById('slider-crop-zoom');
@@ -2653,9 +2753,9 @@
       const num = Math.max(0, Math.min(clip.trimEnd - 0.5, parseFloat(val) || 0));
       clip.trimStart = Number(num.toFixed(1));
       const lbl = document.getElementById('lbl-trim-start');
-      if (lbl) lbl.textContent = `${clip.trimStart.toFixed(1)}秒`;
+      if (lbl) lbl.textContent = `${fmtMS(clip.trimStart)}`;
       const usedDurEl = document.getElementById('clip-used-duration');
-      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+      if (usedDurEl) usedDurEl.textContent = `${fmtMS(getClipDuration(clip))}`;
       renderTimeline();
       refreshPreviewCanvas();
       saveAppState();
@@ -2679,9 +2779,9 @@
       const num = Math.max(clip.trimStart + 0.5, Math.min(maxDur, parseFloat(val) || maxDur));
       clip.trimEnd = Number(num.toFixed(1));
       const lbl = document.getElementById('lbl-trim-end');
-      if (lbl) lbl.textContent = `${clip.trimEnd.toFixed(1)}秒`;
+      if (lbl) lbl.textContent = `${fmtMS(clip.trimEnd)}`;
       const usedDurEl = document.getElementById('clip-used-duration');
-      if (usedDurEl) usedDurEl.textContent = `${getClipDuration(clip).toFixed(1)}秒`;
+      if (usedDurEl) usedDurEl.textContent = `${fmtMS(getClipDuration(clip))}`;
       renderTimeline();
       refreshPreviewCanvas();
       saveAppState();
@@ -2810,6 +2910,13 @@
       applyTelopSize(val);
     }
 
+    function onTelopStyleChange(key, val) {
+      appState.telop[key] = val;
+      if (key === 'font') document.fonts.load("700 48px 'Noto Serif JP'", 'あ').then(refreshPreviewCanvas);
+      refreshPreviewCanvas();
+      saveAppState();
+    }
+
     function onTelopPositionChange(val) {
       appState.telop.position = val;
       refreshPreviewCanvas();
@@ -2907,6 +3014,7 @@
       routed.add(v);
     }
 
+    let exportAbort = false;
     async function startVideoExport() {
       if (isExporting || appState.timeline.length === 0) return;
       const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
@@ -2921,6 +3029,9 @@
       const outW = res.indexOf('1080') === 0 ? 1080 : 720;
       const outH = outW === 1080 ? 1920 : 1280;
       const name = document.getElementById('input-export-filename').value.trim() || 'reel';
+      await document.fonts.load("700 48px 'Noto Serif JP'", 'あ');
+      exportAbort = false;
+      document.getElementById('btn-export-cancel').hidden = false;
       stopBgmPlayback();
       syncLocalVideosPlayState(false);
       isExporting = true;
@@ -2938,11 +3049,13 @@
       const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
       const chunks = [];
       let failed = false;
+      let cancelled = false;
       let bgm = null;
       let step = 0;
       const total = getTotalDuration();
       function finish() {
         if (bgm) clearInterval(bgm);
+        document.getElementById('btn-export-cancel').hidden = true;
         isExporting = false;
         isPlaying = false;
         syncLocalVideosPlayState(false);
@@ -2953,6 +3066,7 @@
       recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = function () {
         finish();
+        if (cancelled) { bar.style.width = '0%'; setStatusLog('書き出しを中止しました。保存はされていません。'); return; }
         if (failed) { setStatusLog('動画の読み込みが止まったため中止しました。もう一度お試しください。'); return; }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
@@ -2970,6 +3084,7 @@
       let last = performance.now();
       let waiting = 0;
       function frame(now) {
+        if (exportAbort) { cancelled = true; recorder.stop(); return; }
         const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
         last = now;
         // 頭出し中は録画を止めて、固まった画面が入らないようにする
@@ -3088,6 +3203,10 @@
       if (tSizeN) tSizeN.value = appState.telop.fontSize;
       if (tSizeL) tSizeL.textContent = `${appState.telop.fontSize}px`;
 
+      const tOri = document.getElementById('select-telop-orient');
+      if (tOri) tOri.value = appState.telop.orientation || 'vertical';
+      const tFont = document.getElementById('select-telop-font');
+      if (tFont) tFont.value = appState.telop.font || 'sans';
       const tPos = document.getElementById('select-telop-pos');
       if (tPos) tPos.value = appState.telop.position;
 
@@ -3452,6 +3571,7 @@
       refreshPreviewCanvas();
       renderGasSyncJson();
       startMainAnimationLoop();
+      document.fonts.load("700 48px 'Noto Serif JP'", 'あ').then(refreshPreviewCanvas);
       // Chromeで「毎回許可」を選んでいれば、開くだけで一覧を出す
       let signedIn = false;
       try { signedIn = await msInit(); } catch (e) { folderStatus('サインインの準備に失敗しました: ' + e.message); }
