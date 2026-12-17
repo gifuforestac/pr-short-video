@@ -1344,7 +1344,7 @@
           <h3 class="subcard-title">書き出し設定（SNSショート規格）</h3>
           <div class="field-group">
             <label class="field-label" for="input-export-filename">出力ファイル名</label>
-            <input type="text" id="input-export-filename" class="text-input" value="morinos_short_20261206">
+            <input type="text" id="input-export-filename" class="text-input" value="gafsc_short">
           </div>
           <div class="field-group">
             <label class="field-label" for="select-export-fps">フレームレート / 解像度</label>
@@ -3028,7 +3028,7 @@
       const res = document.getElementById('select-export-fps').value;
       const outW = res.indexOf('1080') === 0 ? 1080 : 720;
       const outH = outW === 1080 ? 1920 : 1280;
-      const name = document.getElementById('input-export-filename').value.trim() || 'reel';
+      const name = document.getElementById('input-export-filename').value.trim() || 'gafsc_short';
       await document.fonts.load("700 48px 'Noto Serif JP'", 'あ');
       exportAbort = false;
       document.getElementById('btn-export-cancel').hidden = false;
@@ -3562,6 +3562,11 @@
     }
 
     async function initStudio() {
+      (function () {
+        const d = new Date();
+        const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+        document.getElementById('input-export-filename').value = 'gafsc_short_' + ymd;
+      })();
       await loadAppState();
       hydrateAllInputsFromState();
       setupDropZones();
