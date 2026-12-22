@@ -3053,7 +3053,16 @@
       let bgm = null;
       let step = 0;
       const total = getTotalDuration();
+      // タブや画面が隠れたら、録画と動画を一緒に止める(静止した映像が録画されるのを防ぐ)
+      function onHidden() {
+        if (!document.hidden) return;
+        if (recorder.state === 'recording') recorder.pause();
+        syncLocalVideosPlayState(false);
+        setStatusLog('一時停止中です。この画面を表示すると、続きから書き出します。');
+      }
+      document.addEventListener('visibilitychange', onHidden);
       function finish() {
+        document.removeEventListener('visibilitychange', onHidden);
         if (bgm) clearInterval(bgm);
         document.getElementById('btn-export-cancel').hidden = true;
         isExporting = false;
@@ -3087,6 +3096,7 @@
         if (exportAbort) { cancelled = true; recorder.stop(); return; }
         const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
         last = now;
+        if (document.hidden) { requestAnimationFrame(frame); return; }
         // 頭出し中は録画を止めて、固まった画面が入らないようにする
         if (syncActiveVideo()) {
           waiting = 0;
@@ -3098,7 +3108,7 @@
           if (recorder.state === 'recording') recorder.pause();
         }
         bar.style.width = Math.min(100, playheadSec / total * 100) + '%';
-        setStatusLog('書き出し中… このタブを開いたままにしてください。');
+        setStatusLog('書き出し中… 別の画面に切り替えると一時停止します。');
         if (waiting > 20) failed = true;
         if (playheadSec < total && !failed) requestAnimationFrame(frame);
         else recorder.stop();
