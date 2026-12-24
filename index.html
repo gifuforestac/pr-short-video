@@ -2283,6 +2283,7 @@
               <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="addMediaToTimeline('${m.id}')">
                 + タイムラインへ
               </button>
+              ${m.remote ? `<button type="button" class="btn btn-sm" style="color: var(--error);" onclick="deleteRemoteMedia('${m.id}')">削除</button>` : ''}
               </div>
           </div>
         </article>`;
@@ -3456,6 +3457,7 @@
     const MS_TENANT_ID = '42fb567d-ba30-41a5-9263-059b720c0a61';
     const MS_REDIRECT = 'https://gifuforestac.github.io/pr-short-video/';
     const MS_SCOPES = ['Files.Read.All'];
+    const MS_DELETE_SCOPES = ['Files.ReadWrite.All']; // 削除する時だけ求める
     const FOLDER_LINK = 'https://gifuforestac.sharepoint.com/:f:/r/sites/msteams_0bf021/Shared%20Documents/%E3%82%A2%E3%83%97%E3%83%AA/Microsoft%20Forms/%E3%82%A2%E3%82%AB%E3%83%87%E3%83%9F%E3%83%BC%E3%81%AE10%E7%A7%92%E3%80%81%E6%8B%BE%E3%81%A3%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99%E3%80%82?d=w11b2754ebb4e4c8fbc233e6874e60dc2&csf=1&web=1&e=pi9R2s';
     const GRAPH = 'https://graph.microsoft.com/v1.0';
     let msalApp = null;
@@ -3469,7 +3471,10 @@
         cache: { cacheLocation: 'localStorage' }
       });
       await msalApp.initialize();
-      const r = await msalApp.handleRedirectPromise();
+      let r = null;
+      // 削除の許可が下りなかった場合も、読み込みは続けられるようにする
+      try { r = await msalApp.handleRedirectPromise(); }
+      catch (e) { console.warn(e); alert('Microsoft の許可が得られませんでした。削除を使うには管理者の承認が必要な場合があります。'); }
       msAccount = (r && r.account) || msalApp.getAllAccounts()[0] || null;
       return Boolean(msAccount);
     }
@@ -3506,6 +3511,36 @@
         }
         next = page['@odata.nextLink'] || null;
       }
+    }
+    // 提出フォルダのファイルを削除する(サイトのごみ箱に移る)
+    async function deleteRemoteMedia(mediaId) {
+      if (folderBusy || isExporting) return;
+      const m = appState.materials.find(function (x) { return x.id === mediaId; });
+      if (!m || !m.remote || m.loading) return;
+      if (!confirm('「' + m.fileName + '」を提出フォルダから削除します。\n全員の一覧から消えます。よろしいですか?')) return;
+      folderBusy = true;
+      try {
+        let token;
+        try {
+          token = (await msalApp.acquireTokenSilent({ scopes: MS_DELETE_SCOPES, account: msAccount })).accessToken;
+        } catch (e) {
+          await msalApp.acquireTokenRedirect({ scopes: MS_DELETE_SCOPES, account: msAccount });
+          return;
+        }
+        const res = await fetch(GRAPH + '/drives/' + m.remote.driveId + '/items/' + m.remote.itemId,
+          { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok && res.status !== 404) throw new Error('Graph ' + res.status);
+        appState.materials = appState.materials.filter(function (x) { return x.id !== mediaId; });
+        appState.timeline = appState.timeline.filter(function (t) { return t.mediaId !== mediaId; });
+        if (!appState.timeline.some(function (t) { return t.uid === appState.selectedTimelineUid; })) {
+          appState.selectedTimelineUid = appState.timeline.length ? appState.timeline[0].uid : null;
+        }
+        playheadSec = 0;
+        renderMediaLibrary(); renderTimeline(); syncInspectorFromSelectedClip(); refreshPreviewCanvas();
+        folderStatus('「' + m.fileName + '」を削除しました。サイトのごみ箱から戻せます。');
+      } catch (e) {
+        folderStatus('削除できませんでした: ' + e.message);
+      } finally { folderBusy = false; }
     }
     async function loadRemote() {
       if (folderBusy) return;
